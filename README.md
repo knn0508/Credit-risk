@@ -65,7 +65,7 @@ kalibrasiya və hədlər OOF-da seçilir, holdout yalnız son hesabatda bir dəf
 
 ## Quraşdırma
 
-Python 3.12 lazımdır.
+Python 3.13 lazımdır (3.13.9 ilə train və test olunub).
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
