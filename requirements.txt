@@ -21,3 +21,6 @@ uvicorn>=0.29
 streamlit>=1.32
 httpx>=0.27
 imbalanced-learn>=0.12
+
+# improvement run: Optuna (GPU tuning, Agent 04)
+optuna>=3.6
