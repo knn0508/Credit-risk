@@ -7,6 +7,8 @@ from typing import Any, Optional
 
 import joblib
 
+from api.ensemble import EnsembleError, EnsembleModel, force_cpu, load_ensemble
+
 
 class ExplainUnavailable(Exception):
     """İzah qurula bilmir (→ 503)."""
@@ -27,6 +29,7 @@ class Bundle:
     path: Optional[Path] = None
     _explainer: Any = None
     _dtypes: Any = None
+    ensemble: Optional[EnsembleModel] = None
 
     def ref_dtypes(self) -> dict:
         """background.parquet-dən sütun dtype-ları (train/inference eyni tiplər); yoxdursa {}."""
@@ -66,8 +69,9 @@ def load_bundle(path: str | os.PathLike, allow_dev: bool = False) -> Bundle:
         meta = json.loads((p / "metadata.json").read_text())
         names = json.loads((p / "feature_names.json").read_text())
         policy = json.loads((p / "risk_policy.json").read_text())
-        model = joblib.load(p / "model.joblib")
-    except (OSError, ValueError) as e:
+        ens = load_ensemble(p, meta) if "ensemble" in meta else None  # açar yoxdursa köhnə tək-model bundle
+        model = ens if ens is not None else force_cpu(joblib.load(p / "model.joblib"))
+    except (OSError, ValueError, EnsembleError) as e:
         raise BundleError(f"bundle oxunmadı: {p}: {e}") from e
     cal_path = p / "calibrator.joblib"
     calibrator = joblib.load(cal_path) if cal_path.exists() else None
@@ -80,7 +84,7 @@ def load_bundle(path: str | os.PathLike, allow_dev: bool = False) -> Bundle:
     if not approved and not allow_dev:
         raise BundleError(
             f"bundle təsdiqsizdir (status={meta.get('validation_status')}); DEV rejimi söndürülüb")
-    return Bundle(model, calibrator, names, meta, policy, dev_mode=not approved, path=p)
+    return Bundle(model, calibrator, names, meta, policy, dev_mode=not approved, path=p, ensemble=ens)
 
 
 def _build_explainer(b: Bundle):
@@ -93,6 +97,13 @@ def _build_explainer(b: Bundle):
     if list(bg.columns) != b.feature_names:
         raise ExplainUnavailable("background sütunları feature_names ilə uyğun deyil")
     try:
-        return ShapExplainer(b.model, bg, load_display_names())
+        model = b.model
+        if b.ensemble is not None:  # izah shap_component-ə görədir, bütün ansambla yox (decisions/0006)
+            if b.ensemble.shap_component is None:
+                raise ExplainUnavailable("ensemble-də tree komponent / shap_component yoxdur")
+            model = b.ensemble.shap_pipeline()
+        return ShapExplainer(model, bg, load_display_names())
+    except EnsembleError as e:
+        raise ExplainUnavailable(str(e)) from e
     except (KeyError, AttributeError, ValueError) as e:
         raise ExplainUnavailable(f"model izah üçün uyğun deyil: {type(e).__name__}") from e

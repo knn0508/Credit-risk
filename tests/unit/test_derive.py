@@ -32,3 +32,23 @@ def test_supplied_ft_wins_and_missing_inputs_give_nan():
 def test_non_numeric_input_for_derivation_raises():
     with pytest.raises(ValueError):
         service.to_frame(bundle(), [{"amt_credit": "abc", "amt_income_total": 1.0}])
+
+
+def test_new_raw_aggregate_column_in_bundle_passes_through_and_unknown_is_ignored():
+    """A12: bundle-a yeni xam aqreqat sütunu girəndə kod dəyişmədən işləyir (feature_names-dən idarə olunur)."""
+    names = ["amt_credit", "bureau_new_agg_mean", "ft_credit_income_ratio"]
+    b = Bundle(model=None, calibrator=None, feature_names=names, metadata={}, risk_policy={}, dev_mode=True)
+    X, w = service.to_frame(b, [{"amt_credit": 10.0, "amt_income_total": 5.0, "bureau_new_agg_mean": 3.5,
+                                 "some_future_col": 1}])
+    r = X.iloc[0]
+    assert list(X.columns) == names and r["bureau_new_agg_mean"] == 3.5
+    assert r["ft_credit_income_ratio"] == pytest.approx(2.0)
+    assert any("naməlum" in x for x in w[0])
+    X2, w2 = service.to_frame(b, [{"amt_credit": 10.0}])  # yeni sütun yoxdur: null+warning, çökmür
+    assert math.isnan(X2.iloc[0]["bureau_new_agg_mean"]) and any("çatışmayan" in x for x in w2[0])
+
+
+def test_derived_names_discovered_from_src_features():
+    from src.features.aggregate_features import FEATURE_NAMES_B
+    from src.features.application_features import FEATURE_NAMES
+    assert set(service._derived_names()) == set(FEATURE_NAMES) | set(FEATURE_NAMES_B)

@@ -45,6 +45,7 @@ class Explanation(BaseModel):
 
 class ExplainResponse(Prediction):
     explanation: Explanation
+    explained_component: Optional[str] = None  # ensemble-də SHAP-ın aid olduğu komponent; tək modeldə null
 
 
 class RowError(BaseModel):
@@ -71,6 +72,18 @@ class BatchResponse(BaseModel):
     summary: BatchSummary
 
 
+class EnsembleComponentInfo(BaseModel):
+    name: str
+    algorithm: str
+    weight: Optional[float] = None  # average: 1/n; weighted: weight; stack: meta-LogReg əmsalı (log-odds)
+
+
+class EnsembleInfo(BaseModel):
+    type: Literal["average", "weighted", "stack"]
+    shap_component: Optional[str] = None
+    components: list[EnsembleComponentInfo]
+
+
 class ModelInfo(BaseModel):
     model_version: str
     algorithm: str
@@ -84,3 +97,4 @@ class ModelInfo(BaseModel):
     excluded_protected_features: list[str]
     dev_mode: bool
     warnings: list[str] = []
+    ensemble: Optional[EnsembleInfo] = None  # köhnə bundle-da null
