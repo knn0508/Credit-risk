@@ -1,4 +1,5 @@
 """Skorlama məntiqi. Feature/preprocessing məntiqi təkrarlanmır: bundle-dakı model Pipeline-dır."""
+import re
 import uuid
 from datetime import datetime, timezone
 
@@ -42,35 +43,63 @@ def row_is_valid(b: Bundle, a: dict) -> bool:
     return True
 
 
+def _transformers() -> list:
+    """src/features-dəki stateless feature transformerlər (train ilə EYNİ kod); yeni sinif __all__-a əlavə olunsa avtomatik görünür.
+    Winsorizer state saxlayır (fit train-də) → burada istifadə olunmur."""
+    import src.features as F
+    out = []
+    for name in F.__all__:
+        if name == "Winsorizer":
+            continue
+        t = getattr(F, name)().fit(pd.DataFrame())
+        out.append(t)
+    return out
+
+
 def _derived_names() -> list[str]:
-    from src.features.aggregate_features import FEATURE_NAMES_B
-    from src.features.application_features import FEATURE_NAMES
-    return list(FEATURE_NAMES) + list(FEATURE_NAMES_B)
+    return [str(n) for t in _transformers() for n in t.get_feature_names_out()]
 
 
 def _derive(b: Bundle, applicants: list[dict]) -> pd.DataFrame:
-    """ft_* feature-ları train ilə EYNİ src/features kodundan (stateless) hesablayır; yalnız bundle-ın istədikləri.
-    Sorğuda artıq verilmiş ft_* dəyəri üstünlük təşkil edir. Çatışan xam giriş → NaN (train davranışı)."""
-    from src.features import AggregateFeatures, ApplicationFeatures
-    want = [f for f in _derived_names() if f in set(b.feature_names)]
-    if not want:
+    """ft_* feature-ları train ilə EYNİ src/features kodundan hesablayır; yalnız bundle-ın istədikləri.
+    Sorğuda artıq verilmiş ft_* dəyəri üstünlük təşkil edir. Transformerin oxuduğu xam sütun sorğuda yoxdursa NaN
+    (train davranışı); lazımi sütun siyahısı transformerin özündən (KeyError) öyrənilir, əl ilə siyahı yoxdur.
+    Rəqəm olmayan dəyər → ValueError (→ 422)."""
+    want_set = set(b.feature_names)
+    ts = [(t, [str(n) for n in t.get_feature_names_out() if str(n) in want_set]) for t in _transformers()]
+    ts = [(t, w) for t, w in ts if w]
+    if not ts:
         return pd.DataFrame(index=range(len(applicants)))
-    cols = sorted({k for a in applicants for k in a} | set(b.feature_names))
+    cols = sorted({k for a in applicants for k in a} | want_set)
     raw = pd.DataFrame([{c: a.get(c) for c in cols} for a in applicants], columns=cols)
-    # transformerlərin oxuduğu xam sütunlar (çatışanlar NaN); rəqəm olmayan dəyər → ValueError (→ 422)
-    from src.features.application_features import DOCS, EXT, REQ
-    need = set(EXT) | set(DOCS) | set(REQ) | {
-        "amt_credit", "amt_income_total", "amt_annuity", "amt_goods_price", "days_birth", "days_employed",
-        "days_registration", "days_id_publish", "cnt_fam_members",
-        "bureau_amt_credit_sum_debt_sum", "bureau_amt_credit_sum_sum", "bureau_amt_credit_sum_overdue_sum",
-        "previous_application_amt_credit_mean", "previous_application_amt_application_mean",
-        "previous_application_amt_credit_max", "credit_card_balance_amt_balance_mean",
-        "credit_card_balance_amt_credit_limit_actual_mean", "credit_card_balance_amt_payment_current_mean",
-        "installments_payments_amt_payment_sum", "installments_payments_amt_instalment_sum"}
-    for c in need:
-        raw[c] = pd.to_numeric(raw[c], errors="raise").astype("float64") if c in raw else float("nan")
-    ft = pd.concat([ApplicationFeatures().fit(raw).transform(raw), AggregateFeatures().fit(raw).transform(raw)], axis=1)
-    return ft[want]
+    ref = b.ref_dtypes()
+    for c in cols:  # yumşaq tip: kateqorik/mətn sütunlar toxunulmaz, rəqəm olmayanlar transformerdə TypeError verir
+        t = ref.get(c)
+        if t is not None and not pd.api.types.is_numeric_dtype(t):
+            continue
+        try:
+            raw[c] = pd.to_numeric(raw[c], errors="raise").astype("float64")
+        except (ValueError, TypeError):
+            if t is not None:
+                raise ValueError("rəqəm sütununa mətn gəldi")
+    parts = []
+    for t, w in ts:
+        for _ in range(len(raw.columns) + 64):  # çatışan xam sütunu NaN ilə doldur və yenidən cəhd et
+            try:
+                parts.append(t.transform(raw)[w])
+                break
+            except KeyError as e:  # d["x"] → 'x'; d[[...]] → "['a', 'b'] not in index"
+                msg = str(e.args[0])
+                miss = [m for m in (re.findall(r"'([^']+)'", msg) or [msg]) if m not in raw.columns]
+                if not miss:
+                    raise ValueError("törəmə feature üçün xam sütun tapılmadı")
+                for m in miss:
+                    raw[m] = float("nan")
+            except TypeError as e:
+                raise ValueError("xam giriş rəqəm deyil") from e
+        else:
+            raise ValueError("törəmə feature hesablanmadı")
+    return pd.concat(parts, axis=1)
 
 
 def to_frame(b: Bundle, applicants: list[dict]) -> tuple[pd.DataFrame, list[list[str]]]:

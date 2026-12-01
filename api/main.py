@@ -83,7 +83,8 @@ def create_app(bundle: Bundle | None = None) -> FastAPI:
             business_approval=b.risk_policy.get("business_approval"),
             validation_status=m["validation_status"], feature_count=m["feature_count"], feature_names=b.feature_names,
             excluded_protected_features=m.get("excluded_protected_features", []),
-            dev_mode=b.dev_mode, warnings=b.warnings)
+            dev_mode=b.dev_mode, warnings=b.warnings,
+            ensemble=b.ensemble.info() if b.ensemble else None)
 
     @app.post("/predict", response_model=Prediction)
     def predict(req: PredictRequest):
@@ -124,7 +125,10 @@ def create_app(bundle: Bundle | None = None) -> FastAPI:
         X, _ = service.to_frame(b, [req.applicant])
         expl = ex.explain_row(X, top_n=top_n, include_values=include_values)  # fərdi izah loga yazılmır
         logged([pred], t0)
-        return ExplainResponse(**pred.model_dump(), explanation=expl)
+        comp = b.ensemble.shap_component if b.ensemble else None
+        if comp:
+            expl["note"] += f" Ansambl: izah yalnız '{comp}' komponentinə aiddir (xam log-odds), bütün ansambla yox."
+        return ExplainResponse(**pred.model_dump(), explanation=expl, explained_component=comp)
 
     # --- demo bank: PIN → müştəri → izahlı skor (bank-website üçün) ---
     app.add_middleware(CORSMiddleware, allow_origins=os.environ.get("CORS_ORIGINS", "http://localhost:5173").split(","),
