@@ -29,6 +29,7 @@ def variants() -> dict:
     v = {"B1": {}}
     for p in ("w_", "trend_", "prevst_", "bureauac_"):
         v[f"add_{p}"] = {"include": [p]}
+    v["add_w_trend"] = {"include": ["w_", "trend_"]}   # B1 sonrası əlavə: pozitiv qrupların birləşməsi
     v["add_v2_all"] = {"include": ["w_", "trend_", "prevst_", "bureauac_"]}
     for g in FEATURE_GROUPS:
         v[f"cand_{g}"] = {"groups": [g]}
