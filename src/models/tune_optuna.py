@@ -21,7 +21,6 @@ from sklearn.metrics import average_precision_score, roc_auc_score
 from sklearn.model_selection import train_test_split
 
 from . import benchmark, protocol
-from .train_baseline import load_xy
 
 MAX_ESTIMATORS = 4000
 ES_ROUNDS = 100
@@ -132,17 +131,12 @@ class GpuMonitor:
                 "mem_max_mib": s[:, 2].max(), "sm_clock_min": s[:, 3].min(), "sm_clock_max": s[:, 3].max()}
 
 
-def load_train_part(config: str, drop: list[str]):
+def load_train_part(config: str, drop: list[str], source: str = "parquet", include_prefixes=(), exclude_prefixes=(),
+                    feature_groups=None):
+    from . import data_source
     cfg = protocol.load_config(config)
-    seed = cfg["random_seed"]
-    X, y, ids = load_xy(cfg)
-    miss = [c for c in drop if c not in X.columns]
-    if miss:
-        raise SystemExit(f"drop sütunları yoxdur: {miss}")
-    X = X.drop(columns=drop)
-    split = protocol.make_split(ids, y, seed, cfg["holdout_size"])
-    tr = ids.isin(set(split["train_ids"])).to_numpy()
-    return cfg, X[tr].reset_index(drop=True), y[tr].reset_index(drop=True)
+    Xt, yt, _, _, _ = data_source.load_train(cfg, source, include_prefixes, exclude_prefixes, feature_groups, drop)
+    return cfg, Xt, yt
 
 
 def suggest(trial, max_bin: int) -> dict:
@@ -172,7 +166,8 @@ def main(argv=None):
     ap.add_argument("--storage", default=None, help="default sqlite:///artifacts/optuna/<study>.db")
     ap.add_argument("--device", choices=["cuda", "cpu"], required=True, help="açıq; auto yoxdur")
     ap.add_argument("--config", default=protocol.DEFAULT_CONFIG, help="feature set/data üçün training config")
-    ap.add_argument("--drop", nargs="*", default=[])
+    from . import data_source
+    data_source.add_data_args(ap)
     ap.add_argument("--max-bin", type=int, default=256)
     ap.add_argument("--remeasure-top", type=int, default=0)
     ap.add_argument("--seeds", nargs="*", type=int, default=[1, 2, 3])
@@ -182,7 +177,7 @@ def main(argv=None):
 
     if a.device == "cuda" and benchmark.resolve_device("auto") != "cuda":
         raise SystemExit("BLOCKER: --device cuda istənilib, GPU yoxdur (səssiz CPU fallback qadağandır)")
-    cfg, Xt, yt = load_train_part(a.config, a.drop)
+    cfg, Xt, yt = load_train_part(a.config, a.drop, a.source, a.include_prefixes, a.exclude_prefixes, a.feature_groups)
     seed = cfg["random_seed"]
     print(f"device={a.device} rows={len(Xt)} features={Xt.shape[1]} pos={yt.mean():.4f}", flush=True)
     folds = prepare_folds(Xt, yt, seed, cfg["cv_folds"])

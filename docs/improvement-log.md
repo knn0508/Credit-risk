@@ -26,3 +26,27 @@ Protokol: seed 42, 80/20 split, 5-fold, device cuda (açıq). Qəbul: ΔROC-AUC 
 | A5-02 | 04 | scale_pos_weight=neg/pos=11.4 | cuda | 0.7846 | 0.2751 | 0.0006 | rədd | AUC/PR pisləşdi; Brier 0.1624, ECE 0.2726. SMOTE icra edilmədi (lazım deyil: weighting faydasız) |
 | A6-00 | 04 | monotone ext_source_1..3 = -1 (işarə train-də Spearman -0.15..-0.17, decillər monoton azalan) | cuda | 0.7871 | 0.2763 | 0.0016 | rədd (təsir yox) | ΔAUC +0.0002, ΔPR -0.0005: hədlərə çatmır; yalnız izah/stabillik məqsədi ilə opsional |
 | A6-01 | 04 | monotone ext_source_1..3 + ft_ext_source_mean/min/prod | cuda | 0.7861 | 0.2754 | 0.0010 | rədd | ΔAUC -0.0008, ΔPR -0.0014. ft_ext_source_prod yuxarı (10-cu) decildə default rate artır (0.0452>0.0383): işarə qeyri-monoton, məhdudiyyət əsassız |
+| B1-01 | 04 | B1 REFERENCE: v1 sütunları, annuity-siz (0007), DB mənbəyi, 240 feat, training.yaml params, 3 seed (42,1,2) | cuda | 0.7867 | 0.2767 | 0.0013 | reference | köhnə baseline 0.7869/0.2768 (242 feat, annuity daxil) → annuity çıxarmağın dəyəri ΔAUC -0.0002, ΔPR -0.0001 (seed 42: 0.7867/0.2769) |
+| B1-02 | 04 | add_w_ (297 feat) vs B1 | cuda | 0.7886 | 0.2792 | 0.0012 | QƏBUL | 3 seed ortalama ΔAUC +0.0019, ΔPR +0.0025; ΔPR<0.003 amma AUC meyarı ödənir |
+| B1-03 | 04 | add_trend_ (249 feat) vs B1 | cuda | 0.7877 | 0.2782 | 0.0011 | rədd | 3 seed ortalama ΔAUC +0.0010, ΔPR +0.0016; ΔAUC 0.00098 həddin altında, PR +0.0016<0.003 |
+| B1-04 | 04 | add_prevst_ (265 feat) vs B1 | cuda | 0.7867 | 0.2762 | 0.0011 | rədd | 1 seed ortalama ΔAUC -0.0001, ΔPR -0.0007 (seed 42; re-measure hədlərinə (+0.0007/+0.002) çatmadı) |
+| B1-05 | 04 | add_bureauac_ (263 feat) vs B1 | cuda | 0.7873 | 0.2766 | 0.0008 | rədd | 1 seed ortalama ΔAUC +0.0005, ΔPR -0.0003 (seed 42; re-measure hədlərinə (+0.0007/+0.002) çatmadı) |
+| B1-06 | 04 | add_v2_all (354 feat) vs B1 | cuda | 0.7895 | 0.2807 | 0.0008 | QƏBUL | 3 seed ortalama ΔAUC +0.0028, ΔPR +0.0041 |
+| B1-07 | 04 | cand_ext_weighted (243 feat) vs B1 | cuda | 0.7869 | 0.2776 | 0.0013 | rədd | 1 seed ortalama ΔAUC +0.0001, ΔPR +0.0007 (seed 42; re-measure hədlərinə (+0.0007/+0.002) çatmadı) |
+| B1-08 | 04 | cand_ext_x_age (242 feat) vs B1 | cuda | 0.7868 | 0.2775 | 0.0016 | rədd | 1 seed ortalama ΔAUC +0.0001, ΔPR +0.0006 (seed 42; re-measure hədlərinə (+0.0007/+0.002) çatmadı) |
+| B1-09 | 04 | cand_ext_x_tenure (242 feat) vs B1 | cuda | 0.7870 | 0.2775 | 0.0012 | rədd | 1 seed ortalama ΔAUC +0.0002, ΔPR +0.0006 (seed 42; re-measure hədlərinə (+0.0007/+0.002) çatmadı) |
+| B1-10 | 04 | cand_ext_x_annuity (243 feat) vs B1 | cuda | 0.7868 | 0.2762 | 0.0012 | rədd | 1 seed ortalama ΔAUC +0.0000, ΔPR -0.0007 (seed 42; re-measure hədlərinə (+0.0007/+0.002) çatmadı) |
+| B1-11 | 04 | cand_extra_ratios (246 feat) vs B1 | cuda | 0.7868 | 0.2764 | 0.0015 | rədd | 1 seed ortalama ΔAUC +0.0000, ΔPR -0.0005 (seed 42; re-measure hədlərinə (+0.0007/+0.002) çatmadı) |
+| B1-12 | 04 | cand_add_all (256 feat) vs B1 | cuda | 0.7864 | 0.2762 | 0.0012 | rədd | 1 seed ortalama ΔAUC -0.0003, ΔPR -0.0007 (seed 42; re-measure hədlərinə (+0.0007/+0.002) çatmadı) |
+| B1-13 | 04 | drop_docs_keep_3 (221 feat) vs B1 | cuda | 0.7864 | 0.2768 | 0.0012 | rədd | 1 seed ortalama ΔAUC -0.0003, ΔPR -0.0001 (seed 42; re-measure hədlərinə (+0.0007/+0.002) çatmadı) |
+| B1-14 | 04 | drop_housing_mode_medi (212 feat) vs B1 | cuda | 0.7872 | 0.2771 | 0.0012 | rədd | 1 seed ortalama ΔAUC +0.0004, ΔPR +0.0002 (seed 42; re-measure hədlərinə (+0.0007/+0.002) çatmadı) |
+| B1-15 | 04 | drop_housing_medi (226 feat) vs B1 | cuda | 0.7872 | 0.2760 | 0.0012 | rədd | 1 seed ortalama ΔAUC +0.0004, ΔPR -0.0009 (seed 42; re-measure hədlərinə (+0.0007/+0.002) çatmadı) |
+| B1-16 | 04 | drop_raw_days_dups (236 feat) vs B1 | cuda | 0.7866 | 0.2759 | 0.0016 | rədd | 1 seed ortalama ΔAUC -0.0002, ΔPR -0.0010 (seed 42; re-measure hədlərinə (+0.0007/+0.002) çatmadı) |
+| B1-17 | 04 | drop_ext_min_prod (238 feat) vs B1 | cuda | 0.7868 | 0.2768 | 0.0010 | rədd | 1 seed ortalama ΔAUC +0.0000, ΔPR -0.0001 (seed 42; re-measure hədlərinə (+0.0007/+0.002) çatmadı) |
+| B1-18 | 04 | drop_zero_gain (211 feat) vs B1 | cuda | 0.7865 | 0.2769 | 0.0007 | rədd | 1 seed ortalama ΔAUC -0.0002, ΔPR +0.0000 (seed 42; re-measure hədlərinə (+0.0007/+0.002) çatmadı) |
+| B1-19 | 04 | drop_bottom10pct_gain (216 feat) vs B1 | cuda | 0.7865 | 0.2755 | 0.0012 | rədd | 1 seed ortalama ΔAUC -0.0003, ΔPR -0.0014 (seed 42; re-measure hədlərinə (+0.0007/+0.002) çatmadı) |
+| B1-20 | 04 | drop_bottom25pct_gain (180 feat) vs B1 | cuda | 0.7866 | 0.2764 | 0.0010 | rədd | 1 seed ortalama ΔAUC -0.0002, ΔPR -0.0005 (seed 42; re-measure hədlərinə (+0.0007/+0.002) çatmadı) |
+| B1-21 | 04 | drop_bottom40pct_gain (143 feat) vs B1 | cuda | 0.7872 | 0.2770 | 0.0015 | rədd | 1 seed ortalama ΔAUC +0.0005, ΔPR +0.0001 (seed 42; re-measure hədlərinə (+0.0007/+0.002) çatmadı) |
+| B1-22 | 04 | drop_corr099_lowgain (207 feat) vs B1 | cuda | 0.7869 | 0.2770 | 0.0011 | rədd | 1 seed ortalama ΔAUC +0.0001, ΔPR +0.0001 (seed 42; re-measure hədlərinə (+0.0007/+0.002) çatmadı) |
+| B1-23 | 04 | drop_corr095_lowgain (180 feat) vs B1 | cuda | 0.7868 | 0.2767 | 0.0009 | rədd | 1 seed ortalama ΔAUC +0.0000, ΔPR -0.0002 (seed 42; re-measure hədlərinə (+0.0007/+0.002) çatmadı) |
+| B1-24 | 04 | add_w_trend (306 feat) vs B1 | cuda | 0.7885 | 0.2794 | 0.0012 | QƏBUL | 3 seed ortalama ΔAUC +0.0018, ΔPR +0.0027 |
