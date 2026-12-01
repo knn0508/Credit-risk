@@ -49,9 +49,10 @@ def _transformers() -> list:
     import src.features as F
     out = []
     for name in F.__all__:
-        if name == "Winsorizer":
+        obj = getattr(F, name)
+        if name == "Winsorizer" or not isinstance(obj, type):  # __all__ sabitlər/funksiyalar da saxlayır (FEATURE_GROUPS, ...)
             continue
-        t = getattr(F, name)().fit(pd.DataFrame())
+        t = obj().fit(pd.DataFrame())
         out.append(t)
     return out
 
