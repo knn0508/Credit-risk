@@ -1,5 +1,5 @@
 # Hugging Face Space (Docker SDK). Build konteksti: repo kökü. Streamlit/app daxil deyil. Bundle R2-dən start-da gəlir.
-FROM python:3.12-slim
+FROM python:3.13-slim
 RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /srv

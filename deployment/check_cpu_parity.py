@@ -39,7 +39,7 @@ TRACKED = ("numpy", "pandas", "scikit-learn", "xgboost", "lightgbm", "catboost",
 
 
 def installed(dist: str) -> str | None:
-    names = [dist] + (["xgboost"] if dist == "xgboost-cpu" else [])  # xgboost-cpu paketi `xgboost` kimi qeydiyyatdadır
+    names = [dist] + {"xgboost-cpu": ["xgboost"], "xgboost": ["xgboost-cpu"]}.get(dist, [])  # xgboost-cpu vs xgboost dist adları
     for n in names:
         try:
             return im.version(n)
