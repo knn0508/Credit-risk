@@ -141,7 +141,7 @@ def load_train_part(config: str, drop: list[str], source: str = "parquet", inclu
 
 def suggest(trial, max_bin: int) -> dict:
     return {
-        "max_depth": trial.suggest_int("max_depth", 3, 8),
+        "max_depth": trial.suggest_int("max_depth", 4, 8),
         "learning_rate": trial.suggest_float("learning_rate", 0.01, 0.05, log=True),
         "min_child_weight": trial.suggest_float("min_child_weight", 1, 300, log=True),
         "colsample_bytree": trial.suggest_float("colsample_bytree", 0.2, 0.8),
@@ -159,6 +159,15 @@ def is_oom(e: Exception) -> bool:
 
 
 def main(argv=None):
+    """cuda-da GPU lock (artifacts/gpu.lock) götürür."""
+    from .ablate import gpu_lock
+    if "cuda" in (argv if argv is not None else __import__("sys").argv):
+        with gpu_lock():
+            return _main(argv)
+    return _main(argv)
+
+
+def _main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--n-trials", type=int, default=50)
     ap.add_argument("--timeout", type=int, default=None, help="saniyə")
@@ -169,6 +178,7 @@ def main(argv=None):
     from . import data_source
     data_source.add_data_args(ap)
     ap.add_argument("--max-bin", type=int, default=256)
+    ap.add_argument("--enqueue", default=None, help="JSON: birinci trial kimi növbəyə qoyulan params (yalnız boş study-də)")
     ap.add_argument("--remeasure-top", type=int, default=0)
     ap.add_argument("--seeds", nargs="*", type=int, default=[1, 2, 3])
     a = ap.parse_args(argv)
@@ -188,6 +198,8 @@ def main(argv=None):
                                 sampler=optuna.samplers.TPESampler(seed=seed),
                                 pruner=optuna.pruners.MedianPruner(n_startup_trials=8, n_warmup_steps=1))
     state = {"max_bin": a.max_bin}
+    if a.enqueue and not study.trials:
+        study.enqueue_trial({k: v for k, v in json.loads(Path(a.enqueue).read_text()).items() if k != "max_bin"})
 
     def objective(trial):
         t0 = time.time()
