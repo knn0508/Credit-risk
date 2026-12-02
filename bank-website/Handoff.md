@@ -25,7 +25,7 @@ Everything below is untracked or modified on `main` (git status: `api/main.py` M
 
 ## Run (from repo root)
 ```bash
-BUNDLE_DIR=artifacts/models/xgb-20261125-e5bb45f uvicorn api.main:app --port 8000   # model bundle is approved; ALLOW_DEV not needed
+BUNDLE_DIR=artifacts/models/xgb-frozenv2-20261202-c0b4bb4 uvicorn api.main:app --port 8000   # new approved bundle (2026-12-02); unset DATABASE_URL to use local bank.db
 cd bank-website/frontend && npm run dev                                              # http://localhost:5173, proxies /bank/* to :8000 (env API_URL overrides)
 ```
 Both ports were free at last check (I killed my servers at the user's request). Use `.venv/Scripts/python.exe` (Windows venv at repo root). Prefix Python with `PYTHONUTF8=1`, otherwise printing Azerbaijani text crashes on cp1252.
@@ -121,3 +121,11 @@ Phase B: 06 = Dockerfile 3.13 + GPU reference + Docker parity; 04 = runner (DB s
 - 06: new bundle serves (ALLOW_DEV=1) in-process and Docker; CPU vs CUDA parity 6.3e-7; latency p50 178->236 ms, p95 199->305 ms; no-history defaults (counts 0, ratios NaN) — also changes old bundle (14 v1 counts NaN->0, matches train); bank-website/db/add_v2_columns.py (copy only; real bank.db untouched; form applicant 455440 skipped due to id collision).
 - 01: docs/improvement-summary.md, README results section + test count.
 - WAITING ON USER: approve bundle (approved_by) + switch serving; replace bank.db via script; Supabase migration.
+
+### Update 2026-12-02 (evening): new model made live LOCALLY (steps 1-3)
+- Bundle xgb-frozenv2-20261202-c0b4bb4 APPROVED (approve_bundle.py, approved_by "Kanan (texniki; biznes təsdiqi pending)"). Thresholds 0.026554/0.194462 provisional.
+- bank.db migrated: +116 v2 columns for the 100 demo customers (from data/credit.duckdb); backup bank-website/db/bank.db.bak-20261202 (not committed). Form applicant PIN 7TFVTTH re-id'd 455440 -> 456256 (collided with a real test id).
+- api/bank.py: new applicant ids start above dataset max (DATASET_MAX_ID = 456255). add_v2_columns.py idempotent. Tests updated: 228 passed, 1 skipped.
+- Demo PINs on new model: 2QPR75P Low 0.0075, 0JPKL0B Medium 0.132, 2H3TZR6 High 0.266; data_coverage ~0.68-0.73 (was ~0.49 without v2).
+- GOTCHA: the shell has DATABASE_URL (Supabase) set -> api/bank.py uses Supabase, not bank.db. Unset it for local tests.
+- NOT done (needs user go): R2 upload + HF Space MODEL_VERSION; Supabase v2 migration (seed_supabase.py). Public site/API still on the old model.

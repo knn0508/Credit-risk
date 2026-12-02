@@ -79,6 +79,11 @@ class PinTaken(Exception):
     pass
 
 
+# Formdan gələn müraciətçi id-ləri dataset id-ləri ilə toqquşmamalıdır (train+test max = 456255),
+# əks halda v2 tarixçə lookup-u başqa şəxsin datasını verir.
+DATASET_MAX_ID = 456255
+
+
 def create_customer(a: Application) -> tuple[dict, dict]:
     """Müraciətçini DB-yə yazır (commit) və (profil, applicant) qaytarır. Skorlamadan ƏVVƏL çağırılır."""
     age = (date.today() - a.birth_date).days
@@ -105,7 +110,7 @@ def create_customer(a: Application) -> tuple[dict, dict]:
         try:
             with _pg() as con:  # with: uğurlu bitəndə commit, xətada rollback
                 con.execute("SELECT pg_advisory_xact_lock(42)")  # sk_id_curr max+1 yarışını bağlayır
-                row["sk_id_curr"] = (con.execute("SELECT max(sk_id_curr) AS m FROM customers").fetchone()["m"] or 0) + 1
+                row["sk_id_curr"] = max(con.execute("SELECT max(sk_id_curr) AS m FROM customers").fetchone()["m"] or 0, DATASET_MAX_ID) + 1
                 cols = ",".join(f'"{c}"' for c in row)
                 con.execute(f"INSERT INTO customers ({cols}) VALUES ({','.join(['%s'] * len(row))})", tuple(row.values()))
         except psycopg.errors.UniqueViolation:
@@ -113,7 +118,7 @@ def create_customer(a: Application) -> tuple[dict, dict]:
         return {k: row.get(k) for k in _PROFILE}, {k: v for k, v in row.items() if k not in _NON_FEATURE}
     con = sqlite3.connect(DB_PATH)
     try:
-        sk = (con.execute("SELECT max(sk_id_curr) FROM customers").fetchone()[0] or 0) + 1
+        sk = max(con.execute("SELECT max(sk_id_curr) FROM customers").fetchone()[0] or 0, DATASET_MAX_ID) + 1
         row["sk_id_curr"] = sk
         cols = ",".join(f'"{c}"' for c in row)
         try:

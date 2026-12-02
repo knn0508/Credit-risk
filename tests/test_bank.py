@@ -37,7 +37,7 @@ def _app(pin="AB12345"):
 def test_create_find_duplicate(db):
     assert bank.find_customer("AB12345") is None
     profile, applicant = bank.create_customer(_app())
-    assert profile["first_name"] == "A" and "pin" not in applicant and applicant["sk_id_curr"] == 1
+    assert profile["first_name"] == "A" and "pin" not in applicant and applicant["sk_id_curr"] == bank.DATASET_MAX_ID + 1
     found = bank.find_customer("AB12345")
     assert found is not None and found[1]["amt_credit"] == 1000
     with pytest.raises(bank.PinTaken):

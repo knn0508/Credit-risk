@@ -55,6 +55,11 @@ def migrate(src: Path, out: Path, db: Path = ROOT / "data" / "credit.duckdb", fo
         assert df.sk_id_curr.is_unique, "application_test-də sk_id_curr təkrarlanır"
         for c in v2:
             con.execute(f'ALTER TABLE customers ADD COLUMN "{c}" {sql_type(types[c])}')
+        if not v2:  # artıq miqrasiya olunub (idempotent)
+            con.commit()
+            n_after = con.execute("SELECT count(*) FROM customers").fetchone()[0]
+            return {"rows": n_after, "v2_columns_added": 0, "matched": 0, "dataset_rows": len(ids),
+                    "skipped_form_applicants": n_before - len(ids)}
         sets = ", ".join(f'"{c}" = ?' for c in v2)
         rows = [tuple(None if v != v else (v.item() if hasattr(v, "item") else v) for v in r[1:]) + (int(r[0]),)
                 for r in df.itertuples(index=False)]
