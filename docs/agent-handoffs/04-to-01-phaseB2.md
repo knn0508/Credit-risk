@@ -20,3 +20,10 @@ Kümülyativ: köhnə baseline 0.7869/0.2768 → B1 0.7867 → frozen 354 contro
 GPU: temp max ~65 C, throttling/OOM yox.
 
 ## A7 (davam edir) — aşağıda yenilənəcək
+
+## A7 (stopped by decision)
+- LightGBM lgbm-a7-frozen-v2 (CPU, n_jobs 6): 22 trialda dayandırıldı (18 complete / 4 pruned), plato; ən yaxşı trial21 ES AUC 0.78975 / PR 0.28223. Re-measure not run (C1-də 5 seed ölçüldü: 0.79076±0.00007 / 0.28352).
+- CatBoost catboost-a7-frozen-v2 (GPU, gpu_ram_part 0.6, border_count 128, GPU mem ~6.1 GB): 30→15-ə endirildi, sonra 4 complete trialda dayandırıldı; ən yaxşı ES 0.78585. Re-measure not run. Qeyd: mənim zəncirvari əmrim LightGBM öldürüləndən sonra CatBoost-u avtomatik başlatdı; bunu dayandırdım, sonra koordinatorun qərarı ilə dayandırıldı. Hər dayandırmada gpu.lock silindi.
+- Ayrıca XGB B2 re-measure ləğv olundu: eyni ölçmə B2 job-unun içində edilmişdi (yuxarıdakı cədvəl).
+
+## C1/C2 → 04-to-05-candidate.md
