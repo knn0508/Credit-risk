@@ -94,3 +94,30 @@ Phase B: 06 = Dockerfile 3.13 + GPU reference + Docker parity; 04 = runner (DB s
 - B2 Optuna XGB: 96 trials (70 complete, 26 pruned), 4 h cap; best ES OOF AUC 0.7902 (trial41; optimistic, not reported as result). Best MEASURED so far: frozen 354-feature set, default params, 3 seeds: 0.7895 / 0.2807.
 - A7: LightGBM stopped at 22 trials (best 0.7897); CatBoost stopped early; separate XGB re-measure cancelled. Phase C component runs give the honest tuned numbers instead.
 - Phase C (04): XGB GPU + LGBM CPU + CatBoost GPU, 5 seeds; average / nested weighted / nested stacking vs single tuned XGB; C2 candidate bundle (unvalidated) + handoff 04-to-05-candidate.md. Next: 05 D1 (calibration, thresholds on OOF); hard gate before D2 (holdout).
+
+### Update 2026-12-02: Phase C done (merged b6b1fcf), Phase D1 started
+- B2 re-measure (4 seeds, fixed iters): tuned XGB trial41 OOF 0.7911/0.2840 vs control 0.7894/0.2806 (+0.0017/+0.0035, accepted).
+- C1 (5 seeds): XGB tuned 0.79108/0.28403; LGBM 0.79076/0.28352; CatBoost default 0.78464. Blends (nested): weighted 0.79139, stack 0.79138, average 0.79070 -> none passes +0.001/+0.003 -> single tuned XGB wins.
+- C2 candidate: artifacts/models/xgb-frozenv2-20261202-c0b4bb4 (354 feat, 3178 trees, unvalidated, CPU-verified diff 1.5e-6). Cumulative OOF: 0.7869/0.2768 -> 0.7911/0.2840. Target 0.792 NOT reached on OOF.
+- Open: display-names test fails for 114 v2 columns (03 fixing); serving must supply v2 columns (06, Phase E); 3178 trees = slower inference.
+- Phase D1 (05): OOF calibration + thresholds, SHAP on train sample, OOF fairness. HARD GATE before D2 holdout (user approval).
+- 03 display names for 114 v2 cols merged; test_display_names green.
+
+### Update 2026-12-02: Phase D1/D3/D4 (OOF only) merged — HARD GATE: D2 holdout awaits user approval
+- Tests on improvements: 221 passed, 1 skipped.
+- Calibration Platt (OOF Brier 0.06569, ECE 0.0029). Proposed thresholds low_max 0.026554 / medium_max 0.194462 -> Low 30%/1.47%, Medium 60%/7.64%, High 10%/30.5% (lift 3.77), monotone. Old thresholds shift bands ~1 pp.
+- SHAP (train sample): v2 groups = 19.5% of importance; no dominant feature; no leakage found.
+- Fairness OOF: calibration holds; subgroup AUC +0.003..+0.011; age High-share spread 15.1->15.4 pp, education 9.3->9.8, occupation AUC spread 7.8->9.1 (wider); gender/region slightly narrower. v2 = weak proxies.
+- Serving note: "no previous application" must be sent as 0, not NaN.
+- 2026-12-02: USER APPROVED D2. Thresholds frozen before opening: new 0.026554/0.194462 (primary), old 0.0274/0.1915 (secondary). 05 running D2 + D5.
+
+### Update 2026-12-02: D2/D5 merged — candidate VALIDATED (not approved)
+- Holdout (opened once, thresholds frozen in 4dbe41d): candidate xgb-frozenv2-20261202-c0b4bb4 ROC-AUC 0.7946 (CI 0.7882-0.8012) / PR 0.2995 / Brier 0.06504 / ECE 0.0022 vs baseline 0.7900 / 0.2904 / 0.06549 / 0.0021. Bands 30/60/10%, default 1.50/7.43/31.7%, monotone. High precision/recall 0.317/0.392.
+- Age High-share gap 14.1 -> 15.0 pp (holdout) — needs business/legal review. Gender/region/occupation gaps narrowed.
+- Bundle status validated, risk_policy.json written (provisional). Not approved. configs/risk_policy.yaml, live bundle untouched.
+- Next: Phase E — 06 serving with new bundle (v2 columns, prevst count 0 not NaN, latency, Docker, parity); 01 README, improvement-summary, approve after green.
+
+### Update 2026-12-02: Phase E1 merged + E2 docs (228 passed, 1 skipped)
+- 06: new bundle serves (ALLOW_DEV=1) in-process and Docker; CPU vs CUDA parity 6.3e-7; latency p50 178->236 ms, p95 199->305 ms; no-history defaults (counts 0, ratios NaN) — also changes old bundle (14 v1 counts NaN->0, matches train); bank-website/db/add_v2_columns.py (copy only; real bank.db untouched; form applicant 455440 skipped due to id collision).
+- 01: docs/improvement-summary.md, README results section + test count.
+- WAITING ON USER: approve bundle (approved_by) + switch serving; replace bank.db via script; Supabase migration.
