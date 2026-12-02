@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 
-from src.evaluation.proxy_audit import (disparity, feature_group, group_importance, proxy_correlations,
+from src.evaluation.proxy_audit import (disparity, feature_group, group_importance, parse_audit_md, proxy_correlations,
                                         subgroup_delta)
 from src.evaluation.thresholds import band_stats, is_monotone
 
@@ -46,3 +46,16 @@ def test_is_monotone():
     y2 = np.array([0, 0, 0, 0, 1, 0, 0, 1, 1, 1])
     p2 = np.linspace(0.01, 0.9, 10)
     assert is_monotone(band_stats(y2, p2, 0.2, 0.6))
+
+
+def test_parse_audit_md_roundtrip():
+    from src.evaluation.run_audit import to_md
+    t = pd.DataFrame({"group": [1, 2], "n": [2000, 50], "default_rate": [0.1, 0.0], "mean_p_cal": [0.1, 0.05],
+                      "calib_gap": [0.0, 0.05], "high_share": [0.2, 0.0], "auc": [0.75, "insufficient"], "default_vs_base": [1.2, 0]})
+    md = "# Title\n\nnote\n\n## region_rating_client\n\n" + to_md(t) + "\n\n## other\n\n" + to_md(t.head(1)) + "\n"
+    p = parse_audit_md(md)
+    assert set(p) == {"region_rating_client", "other"} and len(p["other"]) == 1
+    r = p["region_rating_client"]
+    assert r.n.tolist() == [2000, 50] and r.auc.tolist() == [0.75, "insufficient"]
+    d = subgroup_delta(t, r)  # int vs str group keys still align
+    assert np.allclose(d.d_high_share, 0) and np.isnan(d.d_auc[1])
