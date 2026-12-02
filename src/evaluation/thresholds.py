@@ -25,6 +25,12 @@ def band_stats(y, p, low_max: float, medium_max: float) -> dict:
     return out
 
 
+def is_monotone(stats: dict) -> bool:
+    """Band ordering check: default rate strictly increases Low < Medium < High (empty band -> False)."""
+    r = [stats["bands"][b]["default_rate"] for b in ("Low", "Medium", "High")]
+    return bool(np.all(np.isfinite(r))) and r[0] < r[1] < r[2]
+
+
 def propose_thresholds(y, p, min_share: float = 0.10, low_shares=(0.3, 0.4, 0.5, 0.6),
                        high_shares=(0.10, 0.15, 0.2, 0.25)):
     """Grid over target band shares -> quantile thresholds. Picks max High/Low default-rate ratio

@@ -26,6 +26,19 @@ Tam hesabat: [`reports/validation_report_xgb-20261124-a9b6c81.md`](reports/valid
 model card: [`reports/model_card_xgb-20261124-a9b6c81.md`](reports/model_card_xgb-20261124-a9b6c81.md).
 Fairness audit statistikdir və ədalətlilik sübutu deyil; yaş, cins-proksi və region üzrə məlum fərqlər sənədləşib.
 
+### Improvement run (2026-12-02, namizəd `xgb-frozenv2-20261202-c0b4bb4`, status: validated, approved deyil)
+
+| | Köhnə `xgb-20261125-e5bb45f` | Yeni namizəd |
+|---|---|---|
+| Feature / ağac | 242 / 900 | 354 (114 v2 aqreqat) / 3178 |
+| OOF ROC-AUC / PR-AUC | 0.7869 / 0.2768 | 0.7911 / 0.2840 |
+| Holdout ROC-AUC (CI) / PR-AUC | 0.790 (0.783–0.797) / 0.290 | 0.795 (0.788–0.801) / 0.300 |
+| Holdout Brier / ECE | 0.0655 / 0.0021 | 0.0650 / 0.0022 |
+
+Train: RTX 4060 (CUDA), inference CPU. Holdout əvvəl baseline üçün açılıb (decisions/0005). Xülasə:
+[`docs/improvement-summary.md`](docs/improvement-summary.md), təcrübələr: [`docs/improvement-log.md`](docs/improvement-log.md),
+hesabat: [`reports/validation_report_xgb-frozenv2-20261202-c0b4bb4.md`](reports/validation_report_xgb-frozenv2-20261202-c0b4bb4.md).
+
 ## Arxitektura
 
 ```
@@ -65,7 +78,7 @@ kalibrasiya və hədlər OOF-da seçilir, holdout yalnız son hesabatda bir dəf
 
 ## Quraşdırma
 
-Python 3.12 lazımdır.
+Python 3.13 lazımdır (3.13.9 ilə train və test olunub).
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
@@ -146,7 +159,7 @@ healthcheck var. Bundle image-ə daxil deyil, read-only volume kimi qoşulur. Ə
 python -m pytest -q
 ```
 
-Son yoxlamada 139 test keçib. Yoxlanmayanlar: modelin yenidən train ilə təkrarlanması və Streamlit UI-nin real
+Son yoxlamada 228 test keçib, 1 skip (Docker parity testi; CHECK_DOCKER_PARITY=1 ilə ayrıca keçib). Yoxlanmayanlar: modelin yenidən train ilə təkrarlanması və Streamlit UI-nin real
 brauzerdə yoxlanması (UI yalnız Streamlit `AppTest` ilə test olunub).
 
 ## Əsas qərarlar

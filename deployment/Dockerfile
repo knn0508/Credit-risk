@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # Build konteksti: repo kökü (docker compose -f deployment/docker-compose.yml build).
 # Bundle image-ə QOYULMUR — /models/current-ə read-only volume kimi qoşulur.
-FROM python:3.12-slim
+FROM python:3.13-slim
 # lightgbm/xgboost/catboost üçün OpenMP runtime
 RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 \
     && rm -rf /var/lib/apt/lists/*
