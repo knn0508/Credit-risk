@@ -24,26 +24,9 @@ GROUPS = ["age_group", "code_gender", "region_rating_client", "name_education_ty
 
 
 def load_train_features(bundle: Path):
-    """Feature matrix for role='train' rows in bundle feature order (same code path as src.models.data_source.load_train_db,
-    without its protocol assertion, which reads target of all rows)."""
-    from src.data import db
-    from src.models import protocol
-    from src.models.data_source import V2_PREFIXES, finish
-    from src.models.train_baseline import xy_from_df
-    cfg = protocol.load_config()
-    names = json.loads((bundle / "feature_names.json").read_text())
-    raw = db.load_split("train")
-    raw.columns = [c.lower() for c in raw.columns]
-    raw.pop("fold")
-    v2_all = [c for c in raw.columns if c.startswith(V2_PREFIXES)]
-    X, y, ids = xy_from_df(raw.drop(columns=v2_all), cfg)
-    X = pd.concat([X, raw[[c for c in v2_all if c in names]]], axis=1)
-    X = finish(X, cfg.get("feature_groups"), list(cfg.get("drop_features") or []))
-    miss = [c for c in names if c not in X.columns]
-    assert not miss, f"missing features: {miss[:5]}"
-    hold = set(json.loads((bundle / "split.json").read_text())["holdout_ids"])
-    assert not set(ids) & hold, "train rows overlap holdout ids"
-    return X[names].reset_index(drop=True), y.reset_index(drop=True), ids.reset_index(drop=True)
+    """role='train' rows in bundle feature order (src.evaluation.features_v2; no protocol assertion reading all targets)."""
+    from .features_v2 import load_features
+    return load_features(bundle, "train")
 
 
 def tree_shap(model, X: pd.DataFrame) -> pd.DataFrame:

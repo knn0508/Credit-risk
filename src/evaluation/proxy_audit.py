@@ -11,13 +11,37 @@ V2_GROUPS = ("w_", "trend_", "prevst_", "bureauac_")
 def subgroup_delta(new: pd.DataFrame, old: pd.DataFrame) -> pd.DataFrame:
     """Two audit() tables (same group column) -> side-by-side with deltas (new - old). 'insufficient' AUC -> NaN."""
     keep = ["group", "n", "default_rate", "mean_p_cal", "calib_gap", "high_share", "auc"]
-    m = new[keep].merge(old[keep], on="group", how="outer", suffixes=("_new", "_old"), validate="1:1")
+    new, old = new[keep].assign(group=new.group.astype(str)), old[keep].assign(group=old.group.astype(str))
+    m = new.merge(old, on="group", how="outer", suffixes=("_new", "_old"), validate="1:1")
     for c in ("auc_new", "auc_old"):
         m[c] = pd.to_numeric(m[c], errors="coerce")
     m["d_high_share"] = m.high_share_new - m.high_share_old
     m["d_auc"] = m.auc_new - m.auc_old
     m["d_calib_gap"] = m.calib_gap_new - m.calib_gap_old
     return m
+
+
+def parse_audit_md(text: str) -> dict:
+    """Read run_audit/run_holdout markdown back: {group_col: DataFrame} from '## <group_col>' + its table."""
+    out, sec, rows = {}, None, []
+
+    def flush():
+        if sec and len(rows) > 2 and sec not in out:
+            df = pd.DataFrame(rows[2:], columns=rows[0])
+            for c in df.columns:
+                if c not in ("group", "auc"):
+                    df[c] = pd.to_numeric(df[c])
+            df["auc"] = df.auc.map(lambda v: v if v == "insufficient" else float(v))
+            out[sec] = df
+
+    for line in text.splitlines():
+        if line.startswith("#"):
+            flush()
+            sec, rows = (line[3:].strip() if line.startswith("## ") else None), []
+        elif line.startswith("|") and sec:
+            rows.append([c.strip() for c in line.strip().strip("|").split("|")])
+    flush()
+    return out
 
 
 def disparity(table: pd.DataFrame, min_n: int = 1000) -> dict:
