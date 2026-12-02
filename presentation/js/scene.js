@@ -156,7 +156,7 @@
 
     // 1 — pipeline arc
     mkStation(1, (st, g) => {
-      const pts = [], names = ['Ingestion', 'Features', 'Calibrated ML', 'Risk scoring', 'API · UI'];
+      const pts = [], names = ['Data qəbulu', 'Feature-lar', 'Kalibrasiyalı ML', 'Risk skorinqi', 'API · UI'];
       for (let k = 0; k < 5; k++) { const a = (k / 4 - 0.5) * 2.1; pts.push(new THREE.Vector3(Math.sin(a) * 8, (k - 2) * 0.6, -Math.cos(a) * 8 + 6)); }
       const curve = new THREE.CatmullRomCurve3(pts);
       const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 160, 0.035, 8), new THREE.MeshBasicMaterial({ color: C.blue, transparent: true, opacity: 0.7 }));
@@ -234,8 +234,9 @@
       base.position.y = -0.03; g.add(base);
       D.psi.top.forEach((d, k) => {
         const geo = new THREE.BoxGeometry(0.62, 1, 0.62); geo.translate(0, 0.5, 0);
-        const m = new THREE.Mesh(geo, stdMat(d.bb ? C.coral : C.cyan, { transparent: true, opacity: 0.92, emissiveIntensity: 0.3 }));
-        m.position.set((k - (n - 1) / 2) * 0.95, 0, 0); m.userData = { h: d.v * H, bb: d.bb };
+        // d.drop: 'bb' (decision 0003) or 'ann' (decision 0007) → both pruned in the scene
+        const m = new THREE.Mesh(geo, stdMat(d.drop ? C.coral : C.cyan, { transparent: true, opacity: 0.92, emissiveIntensity: 0.3 }));
+        m.position.set((k - (n - 1) / 2) * 0.95, 0, 0); m.userData = { h: d.v * H, bb: !!d.drop };
         m.scale.y = 0.001; g.add(m); bars.push(m);
       });
       const thr = new THREE.Mesh(new THREE.PlaneGeometry(n * 0.95 + 1.6, 1.9), new THREE.MeshBasicMaterial({ color: C.amber, transparent: true, opacity: 0.12, side: THREE.DoubleSide, depthWrite: false }));
@@ -274,8 +275,8 @@
       const pts = new THREE.Points(geo, pointsMat(0.17, 0xffffff, 0.95, true)); g.add(pts);
       const inner = new THREE.Mesh(new THREE.SphereGeometry(3.2, 32, 32), stdMat(0x081430, { emissive: C.blue, emissiveIntensity: 0.15, transparent: true, opacity: 0.5 }));
       g.add(inner);
-      label(st, new THREE.Vector3(0, 6.4, 0), `repaid<b>91.93%</b>`);
-      label(st, new THREE.Vector3(7.2, -2.2, 0), `default<b>8.07%</b>`);
+      label(st, new THREE.Vector3(0, 6.4, 0), `ödənib<b>91.93%</b>`);
+      label(st, new THREE.Vector3(7.2, -2.2, 0), `defolt<b>8.07%</b>`);
       st.update = (t, p, s) => {
         const sep = S.reduced ? clamp(s * 2) : clamp((s - 0.1) / 0.5);
         for (let k = 0; k < n; k++) {
@@ -288,31 +289,33 @@
       };
     });
 
-    // 5 — 242-feature wall, 23 engineered lift out
+    // 5 — 354-feature wall: 240 base (23 engineered ft_ lift out, cyan) + 114 v2 aggregates (amber, push forward)
     mkStation(5, (st, g) => {
-      const cols = 22, rows = 11, sp = 0.56, n = cols * rows; // 242
-      const geo = new THREE.BoxGeometry(0.42, 0.42, 0.42);
+      const n = D.model.features, nBase = D.model.base, cols = 30, rows = Math.ceil(n / cols), sp = 0.46; // 30 × 12, last row partial
+      const geo = new THREE.BoxGeometry(0.35, 0.35, 0.35);
       const mesh = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ metalness: 0.4, roughness: 0.35, emissive: 0x0a1a3a, emissiveIntensity: 0.6 }), n);
-      const rr = rng(42), pick = new Set(); while (pick.size < D.model.engineered) pick.add(Math.floor(rr() * n));
-      const cDim = new THREE.Color(0x22314f), cOn = new THREE.Color(C.cyan), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), v = new THREE.Vector3();
+      const rr = rng(42), pick = new Set(); while (pick.size < D.model.engineered) pick.add(Math.floor(rr() * nBase));
+      const isV2 = k => k >= nBase; // v2 aggregates occupy the last 114 cells (bottom rows)
+      const cDim = new THREE.Color(0x22314f), cOn = new THREE.Color(C.cyan), cV2 = new THREE.Color(C.amber), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), v = new THREE.Vector3();
       const base = [];
       for (let k = 0; k < n; k++) {
         const c = k % cols, r = Math.floor(k / cols);
-        base.push([(c - (cols - 1) / 2) * sp, (r - (rows - 1) / 2) * sp]);
-        mesh.setColorAt(k, pick.has(k) ? cOn : cDim);
+        base.push([(c - (cols - 1) / 2) * sp, ((rows - 1) / 2 - r) * sp]);
+        mesh.setColorAt(k, pick.has(k) ? cOn : isV2(k) ? cV2 : cDim);
       }
       mesh.instanceColor.needsUpdate = true;
       g.add(mesh); g.rotation.set(-0.12, -0.42, 0);
-      label(st, new THREE.Vector3(-(cols / 2) * sp, (rows / 2) * sp + 0.5, 0), `model input<b>242 features</b>`);
-      label(st, new THREE.Vector3((cols / 2) * sp - 1, -(rows / 2) * sp - 0.6, 2.2), `engineered ft_<b>23</b>`);
+      label(st, new THREE.Vector3(-(cols / 2) * sp, (rows / 2) * sp + 0.5, 0), `model girişi<b>354 feature</b>`);
+      label(st, new THREE.Vector3((cols / 2) * sp - 1, (rows / 2) * sp + 0.5, 2.2), `engineered ft_<b>23</b>`);
+      label(st, new THREE.Vector3((cols / 2) * sp - 1, -(rows / 2) * sp - 0.6, 1.6), `v2 aqreqatlar<b>114</b>`);
       const pool = lightPool(10, C.cyan, 0.1); pool.position.y = -4; g.add(pool);
       const up = new THREE.Vector3(0, 1, 0);
       st.update = (t, p, s) => {
-        const lift = S.reduced ? s : clamp(s * 1.4);
+        const lift = S.reduced ? s : clamp(s * 1.4), lift2 = S.reduced ? s : clamp(s * 1.4 - 0.25);
         for (let k = 0; k < n; k++) {
-          const on = pick.has(k), wave = S.reduced ? 0 : Math.sin(t * 1.2 + base[k][0] * 0.6 + base[k][1] * 0.4) * 0.06;
-          v.set(base[k][0], base[k][1], on ? lift * 2.4 + wave * 2 : wave);
-          const s1 = on ? 1 + lift * 0.35 : 1 - lift * 0.15; sc.set(s1, s1, s1);
+          const on = pick.has(k), v2 = isV2(k), wave = S.reduced ? 0 : Math.sin(t * 1.2 + base[k][0] * 0.6 + base[k][1] * 0.4) * 0.06;
+          v.set(base[k][0], base[k][1], on ? lift * 2.4 + wave * 2 : v2 ? lift2 * 1.2 + wave : wave);
+          const s1 = on ? 1 + lift * 0.35 : v2 ? 1 + lift2 * 0.1 : 1 - lift * 0.15; sc.set(s1, s1, s1);
           q.setFromAxisAngle(up, on ? lift * Math.PI * 0.25 : 0);
           m4.compose(v, q, sc); mesh.setMatrixAt(k, m4);
         }
@@ -369,9 +372,9 @@
         tg.position.set(k * 2.5 - 10, 2 - k * 0.12, -k * 1.4); tg.scale.setScalar(1 - k * 0.04);
         g.add(tg); trees.push({ tg, lines, nodes });
       }
-      label(st, new THREE.Vector3(-10, 2.8, 0), `tree 1<b>fits the target</b>`);
-      label(st, new THREE.Vector3(-10 + 8 * 2.5, 2.6 - 8 * 0.12, -8 * 1.4), `tree n<b>fits the residual</b>`);
-      label(st, new THREE.Vector3(-10.6, -5.6, 0), `residual error<b>schematic</b>`);
+      label(st, new THREE.Vector3(-10, 2.8, 0), `ağac 1<b>target-i öyrənir</b>`);
+      label(st, new THREE.Vector3(-10 + 8 * 2.5, 2.6 - 8 * 0.12, -8 * 1.4), `ağac n<b>qalığı öyrənir</b>`);
+      label(st, new THREE.Vector3(-10.6, -5.6, 0), `qalıq səhv<b>sxematik</b>`);
       g.rotation.y = 0.22; g.position.x += 5;
       st.update = (t) => {
         const hot = S.reduced ? -1 : Math.floor(t * 1.6) % 9;
@@ -400,7 +403,7 @@
         m.position.x = top.position.x = ring.position.x = x; m.userData.h = h; m.scale.y = 0.001;
         const pool = lightPool(r * 1.8, colors[k], 0.25); pool.position.set(x, 0.01, 0);
         g.add(m, top, ring, pool); vols.push({ m, top, h });
-        label(st, new THREE.Vector3(x, h + 0.8, 0), `${b.b}<b>${b.dr}% default · ${b.share}%</b>`);
+        label(st, new THREE.Vector3(x, h + 0.8, 0), `${b.b}<b>${b.dr}% defolt · ${b.share}%</b>`);
       });
       g.position.y -= 2.5; g.rotation.x = 0.06;
       st.update = (t, p) => {
@@ -420,7 +423,7 @@
         const ft = f.startsWith('ft_');
         const geo = new THREE.BoxGeometry(1, 0.46, 0.46); geo.translate(0.5, 0, 0);
         const m = new THREE.Mesh(geo, stdMat(ft ? C.cyan : C.blue, { emissiveIntensity: ft ? 0.4 : 0.22 }));
-        m.position.set(-4, 3.8 - k * 0.82, -k * 0.25); m.userData.w = v * 42; m.scale.x = 0.001;
+        m.position.set(-4, 3.8 - k * 0.82, -k * 0.25); m.userData.w = (v / D.shap[0][1]) * 6.2; m.scale.x = 0.001;
         g.add(m); slabs.push(m);
       });
       const axis = new THREE.Mesh(new THREE.BoxGeometry(0.03, 9, 0.03), new THREE.MeshBasicMaterial({ color: C.white, transparent: true, opacity: 0.4 }));
@@ -434,7 +437,7 @@
 
     // 10 — API request path
     mkStation(10, (st, g) => {
-      const gates = [-7.5, -2.5, 2.5, 7.5], gn = ['validate', 'features', 'bundle', 'response'];
+      const gates = [-7.5, -2.5, 2.5, 7.5], gn = ['validasiya', 'feature-lar', 'bundle', 'cavab'];
       gates.forEach((x, k) => {
         const t = new THREE.Mesh(new THREE.TorusGeometry(2.1, 0.05, 12, 100), stdMat(k === 3 ? C.amber : C.cyan, { emissiveIntensity: 0.7 }));
         t.rotation.y = Math.PI / 2; t.position.x = x; g.add(t);
@@ -442,7 +445,7 @@
         inner.rotation.y = Math.PI / 2; inner.position.x = x; g.add(inner);
         label(st, new THREE.Vector3(x, 2.7, 0), `${String(k + 2).padStart(2, '0')}<b>${gn[k]}</b>`);
       });
-      label(st, new THREE.Vector3(-6.5, -3.4, 0), `422<b>invalid payload</b>`);
+      label(st, new THREE.Vector3(-6.5, -3.4, 0), `422<b>yanlış payload</b>`);
       const rail = new THREE.Mesh(new THREE.BoxGeometry(26, 0.02, 0.02), new THREE.MeshBasicMaterial({ color: C.blue, transparent: true, opacity: 0.5 }));
       g.add(rail);
       const packets = [], cW = new THREE.Color(C.white), cC = new THREE.Color(C.cyan), cA = new THREE.Color(C.amber), cR = new THREE.Color(C.coral);
@@ -473,7 +476,7 @@
         x.fillStyle = '#121d3a'; x.fillRect(0, 0, 640, 46);
         x.fillStyle = '#45e1ff'; x.font = '500 20px monospace'; x.fillText(String(k + 1).padStart(2, '0'), 20, 30);
         x.fillStyle = '#eef2fb'; x.font = '600 22px sans-serif'; x.fillText(name, 62, 31);
-        x.fillStyle = 'rgba(255,181,71,0.85)'; x.font = '14px monospace'; x.fillText('decision support · schematic', 20, 400);
+        x.fillStyle = 'rgba(255,181,71,0.85)'; x.font = '14px monospace'; x.fillText('qərar dəstəyi · sxematik', 20, 400);
         const r = rng(k + 5);
         if (k === 0) { for (let j = 0; j < 3; j++) { x.fillStyle = '#16244a'; x.fillRect(20 + j * 205, 70, 190, 90); x.fillStyle = '#45e1ff'; x.fillRect(36 + j * 205, 120, 70 + r() * 80, 8); } for (let j = 0; j < 6; j++) { x.fillStyle = j % 2 ? '#101a35' : '#0d162e'; x.fillRect(20, 180 + j * 30, 600, 30); } }
         if (k === 1) { for (let j = 0; j < 6; j++) { x.fillStyle = '#16244a'; x.fillRect(20, 70 + j * 46, 280, 32); } x.fillStyle = '#ffb547'; x.beginPath(); x.arc(470, 190, 90, 0, Math.PI * 2); x.lineWidth = 16; x.strokeStyle = '#ffb547'; x.stroke(); x.fillStyle = '#eef2fb'; x.font = '600 30px sans-serif'; x.fillText('Medium', 418, 200); }

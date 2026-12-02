@@ -1,19 +1,19 @@
 <!doctype html>
-<html lang="en">
+<html lang="az">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Credit Risk Platform</title>
-<meta name="description" content="Scroll-driven presentation of the Intelligent Credit Risk Assessment Platform — a decision-support prototype built on the Home Credit Default Risk dataset.">
+<title>Kredit Risk Platforması</title>
+<meta name="description" content="Intelligent Credit Risk Assessment Platform-un scroll ilə idarə olunan təqdimatı — Home Credit Default Risk dataseti üzərində qurulmuş qərar dəstəyi prototipi.">
 <meta name="theme-color" content="#04060d">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap&subset=latin-ext" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=3">
 </head>
 <body>
 
-<!-- Loader -->
+<!-- Yüklənmə -->
 <div class="loader" id="loader" aria-hidden="true">
   <div class="loader__inner">
     <div class="loader__mark">CR<span>/</span>A</div>
@@ -22,200 +22,211 @@
   </div>
 </div>
 
-<!-- Persistent 3D environment -->
+<!-- Daimi 3D mühit -->
 <canvas id="gl" aria-hidden="true"></canvas>
 <div class="vignette" aria-hidden="true"></div>
 <div class="grain" aria-hidden="true"></div>
 <div id="labels" class="labels" aria-hidden="true"></div>
 
-<!-- Chrome -->
 <header class="chrome">
-  <a class="brand" href="#top" aria-label="Back to top"><b>CR/A</b><span>Credit Risk Assessment</span></a>
-  <div class="chrome__status mono"><span class="dot"></span>Decision support · academic prototype</div>
+  <a class="brand" href="#top" aria-label="Əvvələ qayıt"><b>CR/A</b><span>Kredit Riskinin Qiymətləndirilməsi</span></a>
+  <div class="chrome__status mono"><span class="dot"></span>Qərar dəstəyi · akademik prototip</div>
 </header>
 <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
-<nav class="rail" id="rail" aria-label="Sections"></nav>
+<nav class="rail" id="rail" aria-label="Bölmələr"></nav>
 <div class="counter mono" aria-hidden="true"><span id="secNum">00</span><i></i><span>12</span></div>
 
 <main id="top">
 
-<!-- 00 · Title -->
-<section class="scene scene--hero" data-station="0" data-title="Intro">
+<!-- 00 · Başlıq -->
+<section class="scene scene--hero" data-station="0" data-title="Giriş">
   <div class="stage">
     <div class="hero">
       <p class="kicker mono reveal-up">Home Credit Default Risk · XGBoost · SHAP</p>
-      <h1 class="hero__title split">Intelligent <em>Credit Risk</em> Assessment Platform</h1>
-      <p class="hero__lede reveal-up">A calibrated, explainable estimate of default probability — built to support a credit specialist, never to replace one.</p>
+      <h1 class="hero__title split">İntellektual <em>Kredit Riski</em> Qiymətləndirmə Platforması</h1>
+      <p class="hero__lede reveal-up">Defolt ehtimalının kalibrasiya olunmuş və izah edilə bilən qiymətləndirməsi — kredit mütəxəssisini əvəz etmək üçün deyil, ona dəstək üçün.</p>
       <div class="hero__stats reveal-up">
-        <div><b class="num" data-to="307511" data-fmt="int">0</b><span>training applications</span></div>
-        <div><b class="num" data-to="242" data-fmt="int">0</b><span>model features</span></div>
-        <div><b class="num" data-to="0.790" data-fmt="3">0</b><span>holdout ROC-AUC</span></div>
+        <div><b class="num" data-to="307511" data-fmt="int">0</b><span>train müraciəti</span></div>
+        <div><b class="num" data-to="354" data-fmt="int">0</b><span>model feature-ı · əvvəl 242</span></div>
+        <div><b class="num" data-to="0.795" data-fmt="3">0</b><span>holdout ROC-AUC · əvvəl 0.790</span></div>
       </div>
+      <p class="hero__status mono reveal-up">Yeni model <code>xgb-frozenv2-20261202-c0b4bb4</code> — validasiyadan keçmiş namizəd, hələ təsdiqlənməyib. Canlı bundle: <code>xgb-20261125-e5bb45f</code>.</p>
     </div>
-    <div class="scrollcue mono"><span>Scroll</span><i></i></div>
+    <div class="scrollcue mono"><span>Sürüşdür</span><i></i></div>
   </div>
 </section>
 
-<!-- 01 · Vision -->
-<section class="scene" data-station="1" data-title="Platform vision">
+<!-- 01 · Vizyon -->
+<section class="scene" data-station="1" data-title="Platforma vizyonu">
   <div class="stage">
     <div class="copy">
-      <p class="meta mono"><span>01</span>Architecture &amp; Business Scope<em>Member 1 · Solutions Architect &amp; Team Lead</em></p>
-      <h2 class="split">Platform vision &amp; <em>credit risk economics</em></h2>
-      <p class="lede">Credit scoring estimates the probability that an applicant will default. The two possible errors do not cost the same.</p>
+      <p class="meta mono"><span>01</span>Arxitektura və biznes çərçivəsi<em>Üzv 1 · Solutions Architect və Team Lead</em></p>
+      <h2 class="split">Platforma vizyonu və <em>kredit riskinin iqtisadiyyatı</em></h2>
+      <p class="lede">Kredit skorinqi müraciətçinin öhdəliyini yerinə yetirməmə (defolt) ehtimalını qiymətləndirir. İki mümkün səhvin dəyəri eyni deyil.</p>
       <div class="cost">
         <div class="cost__side cost__side--fn">
           <span class="mono">False negative</span>
-          <b>Approve a defaulter</b>
-          <p>Direct credit loss on the outstanding amount.</p>
+          <b>Defolt edəni təsdiqləmək</b>
+          <p>Qalıq məbləğ üzrə birbaşa kredit itkisi.</p>
         </div>
         <div class="cost__beam"><i></i></div>
         <div class="cost__side cost__side--fp">
           <span class="mono">False positive</span>
-          <b>Reject a good borrower</b>
-          <p>Lost revenue and lost customer trust.</p>
+          <b>Etibarlı borcalanı rədd etmək</b>
+          <p>İtirilmiş gəlir və müştəri etimadı.</p>
         </div>
       </div>
-      <p class="note">The FN:FP cost ratio in the repository is a working assumption, not a measured business cost.</p>
+      <p class="note">Repozitoriyadakı FN:FP xərc nisbəti işçi fərziyyədir, ölçülmüş biznes xərci deyil.</p>
     </div>
     <div class="viz viz--pipeline">
-      <p class="viz__label mono">Contract-driven pipeline</p>
+      <p class="viz__label mono">Kontrakt əsaslı pipeline</p>
       <ol class="pipe">
-        <li><b>Raw multi-table ingestion</b><span>8 Kaggle CSVs · audit · <code>src/data</code></span></li>
-        <li><b>Feature engineering</b><span>23 <code>ft_</code> features · same code for train &amp; inference</span></li>
-        <li><b>Calibrated ML engine</b><span>XGBoost + Platt · versioned bundle</span></li>
-        <li><b>Explainable risk scoring</b><span>Low / Medium / High · SHAP factors</span></li>
-        <li><b>API &amp; specialist dashboard</b><span>FastAPI :8000 · Streamlit :8501</span></li>
+        <li><b>Çox cədvəlli xam data qəbulu</b><span>8 Kaggle CSV · audit · <code>src/data</code></span></li>
+        <li><b>Feature engineering</b><span>23 <code>ft_</code> feature + 114 v2 tarixçə aqreqatı (<code>w_</code> / <code>trend_</code> / <code>prevst_</code> / <code>bureauac_</code>) · train və inference üçün eyni kod</span></li>
+        <li><b>Kalibrasiya olunmuş ML mühərriki</b><span>XGBoost (Optuna ilə tənzimlənmiş, GPU-da öyrədilmiş) + Platt · versiyalı bundle</span></li>
+        <li><b>İzah edilə bilən risk skorinqi</b><span>Low / Medium / High · SHAP faktorları</span></li>
+        <li><b>API və mütəxəssis paneli</b><span>FastAPI :8000 · Streamlit :8501</span></li>
       </ol>
-      <p class="pill mono">Intelligent decision support — no automated approval or rejection</p>
+      <p class="pill mono">İntellektual qərar dəstəyi — avtomatik təsdiq və ya rədd yoxdur</p>
     </div>
-    <p class="src mono">Sources: README.md · docs/architecture/overview.md · docs/decisions/0004</p>
+    <p class="src mono">Mənbələr: README.md · docs/architecture/overview.md · docs/decisions/0004</p>
   </div>
 </section>
 
 <!-- 02 · Data engineering -->
-<section class="scene" data-station="2" data-title="Relational data">
+<section class="scene" data-station="2" data-title="Relyasion data">
   <div class="stage">
     <div class="copy">
-      <p class="meta mono"><span>02</span>Data Engineering &amp; Aggregation<em>Member 2 · Data Engineer</em></p>
-      <h2 class="split">Multi-table <em>relational</em> data engineering</h2>
-      <p class="lede">One primary table, six auxiliary tables, all one-to-many. Every history table is aggregated to <code>SK_ID_CURR</code> <em>before</em> it touches the application row.</p>
+      <p class="meta mono"><span>02</span>Data engineering və aqreqasiya<em>Üzv 2 · Data Engineer</em></p>
+      <h2 class="split">Çox cədvəlli <em>relyasion</em> data engineering</h2>
+      <p class="lede">Bir əsas cədvəl, altı köməkçi cədvəl — hamısı one-to-many. Hər tarixçə cədvəli müraciət sətrinə qoşulmazdan <em>əvvəl</em> <code>SK_ID_CURR</code> səviyyəsinə aqreqasiya olunur.</p>
       <ul class="points">
-        <li>Row count and unique <code>SK_ID_CURR</code> checked before and after every join.</li>
-        <li>Only history known at application time is kept (<code>DAYS_* ≤ 0</code>, <code>MONTHS_BALANCE ≤ 0</code>).</li>
-        <li>Processed data is versioned (<code>schema.json</code>, <code>data_version</code>) and also loaded into a single DuckDB file queried with SQL views for train / holdout / fold lineage.</li>
+        <li>Hər join-dən əvvəl və sonra sətir sayı və unikal <code>SK_ID_CURR</code> yoxlanılır.</li>
+        <li>Yalnız müraciət anında məlum olan tarixçə saxlanılır (<code>DAYS_* ≤ 0</code>, <code>MONTHS_BALANCE ≤ 0</code>).</li>
+        <li><b>v2 aqreqatlar:</b> 116 yeni sütun (modeldə 114) — 3 / 6 / 12 aylıq pəncərələr, gecikmə trendi, təsdiqlənmiş və rədd edilmiş əvvəlki müraciətlər, aktiv və bağlı bureau kreditləri. Hamısı <code>SK_ID_CURR</code>-ə aqreqasiya olunur, sətir sayı yoxlanılır.</li>
+        <li><b>DuckDB</b> <code>data/credit.duckdb</code>: <code>application_train</code> (347 sütun), <code>application_test</code> (target-siz), <code>split</code>, <code>meta</code>; view-lar <code>v_train</code> / <code>v_holdout</code>. Validasiya dəsti = holdout.</li>
       </ul>
     </div>
     <div class="viz viz--tables">
-      <p class="viz__label mono">Raw rows per table · audited</p>
+      <p class="viz__label mono">Hər cədvəldə xam sətir sayı · audit olunub</p>
       <div class="tablebars" id="tableBars"></div>
-      <p class="viz__foot mono">≈ 58.4 M raw rows → 307,511 application rows</p>
+      <p class="viz__foot mono">≈ 58.4 M xam sətir → 307,511 müraciət sətri</p>
     </div>
-    <p class="src mono">Sources: docs/data/quality-report.md · docs/data/db.md · src/data/aggregate.py</p>
+    <p class="src mono">Mənbələr: docs/data/quality-report.md · docs/data/data-dictionary-v2.md · docs/data/db.md</p>
   </div>
 </section>
 
 <!-- 03 · PSI -->
-<section class="scene" data-station="3" data-title="Drift & PSI">
+<section class="scene" data-station="3" data-title="Drift və PSI">
   <div class="stage">
     <div class="copy">
-      <p class="meta mono"><span>03</span>Data Integrity &amp; Drift<em>Member 2 · Data Engineer</em></p>
-      <h2 class="split">Schema validation &amp; <em>distribution shift</em></h2>
-      <p class="lede">Population Stability Index compares every train column with the (unlabelled) test file. Test data is used for this diagnostic only — never for model or threshold selection.</p>
+      <p class="meta mono"><span>03</span>Data bütövlüyü və drift<em>Üzv 2 · Data Engineer</em></p>
+      <h2 class="split">Schema validasiyası və <em>paylanma sürüşməsi</em></h2>
+      <p class="lede">Population Stability Index hər train sütununu (target-siz) test faylı ilə müqayisə edir. Test datası yalnız bu diaqnostika üçündür — model və ya hədd seçimində heç vaxt istifadə olunmur.</p>
       <div class="stats3">
         <div class="stat stat--coral"><b class="num" data-to="13" data-fmt="int">0</b><span>PSI ≥ 0.25</span></div>
         <div class="stat stat--amber"><b class="num" data-to="2" data-fmt="int">0</b><span>0.10 – 0.25</span></div>
-        <div class="stat"><b class="num" data-to="214" data-fmt="int">0</b><span>stable &lt; 0.10</span></div>
+        <div class="stat"><b class="num" data-to="214" data-fmt="int">0</b><span>sabit &lt; 0.10</span></div>
       </div>
       <div class="coverage">
-        <p class="mono">bureau_balance coverage among applicants with bureau history</p>
+        <p class="mono">Bureau tarixçəsi olan müraciətçilər arasında bureau_balance əhatəsi</p>
         <div class="coverage__row"><span>train</span><div class="coverage__track"><i data-w="35"></i></div><b>35%</b></div>
         <div class="coverage__row"><span>test</span><div class="coverage__track"><i data-w="100"></i></div><b>100%</b></div>
-        <p class="note">The model would learn "no bureau_balance" as a signal that never appears at serving time → <b>9 derived columns pruned</b> (decision 0003).</p>
+        <p class="note">Səbəb: əhatə müştəri üzrə "ya hamısı, ya heç nə"dir — "nazik" və "tam" rejim (tam rejim: train 35%, test 99.98%; nazik rejimdə annuity də 99.97% boş). → <b>9 bureau_balance</b> (0003) və <b>bureau annuity</b> sütunları, o cümlədən <code>bureauac_*_annuity_sum</code> (0007) çıxarıldı.</p>
       </div>
     </div>
     <div class="viz viz--psi">
-      <p class="viz__label mono">13 columns above PSI 0.25 · <span class="c-cyan">■</span> kept <span class="c-coral">■</span> pruned (bureau_balance)</p>
+      <p class="viz__label mono">PSI 0.25-dən yuxarı 13 sütun · <span class="c-cyan">■</span> saxlanılıb <span class="c-coral">■</span> çıxarılıb (bureau_balance 0003 · annuity 0007)</p>
       <div class="psi" id="psiChart"></div>
-      <p class="viz__foot mono">Versioned schema contract (<code>schema.json</code>) + single-application validation guard serving inputs.</p>
+      <div class="adv">
+        <p class="viz__label mono">Adversarial validasiya · train-i test-dən ayıran model, AUC <span class="tag">yalnız diaqnostika</span></p>
+        <div id="advBars" class="hbars"></div>
+        <p class="viz__foot mono">0.5 = fərqlənmir. Çıxarışdan sonra da 0.92 qalır — qalan sürüşmənin mənbəyi izolə edilməyib.</p>
+      </div>
     </div>
-    <p class="src mono">Sources: docs/data/drift-report.md · docs/decisions/0003-bureau-balance-coverage.md</p>
+    <p class="src mono">Mənbələr: docs/data/drift-report.md · docs/data/bureau-balance-shift-analysis.md · docs/data/adversarial-validation.md · docs/decisions/0003, 0007</p>
   </div>
 </section>
 
-<!-- 04 · Imbalance -->
-<section class="scene" data-station="4" data-title="Class imbalance">
+<!-- 04 · Disbalans -->
+<section class="scene" data-station="4" data-title="Sinif disbalansı">
   <div class="stage">
     <div class="copy">
-      <p class="meta mono"><span>04</span>Exploratory Analysis<em>Member 3 · EDA &amp; Feature Engineer</em></p>
-      <h2 class="split">Target imbalance &amp; <em>exploratory insight</em></h2>
-      <p class="lede">Only 8.07% of applications default. A model that predicts "no default" for everyone scores ≈ 92% accuracy — and finds zero defaulters.</p>
+      <p class="meta mono"><span>04</span>Kəşfiyyat analizi (EDA)<em>Üzv 3 · EDA və Feature Engineer</em></p>
+      <h2 class="split">Target disbalansı və <em>kəşfiyyat nəticələri</em></h2>
+      <p class="lede">Müraciətlərin yalnız 8.07%-i defolt edir. Hamı üçün "defolt yoxdur" deyən model ≈ 92% accuracy göstərir — və bir dənə də olsun defolt edəni tapmır.</p>
       <div class="dummy">
         <div><span class="mono">Dummy accuracy</span><b>≈ 91.9%</b></div>
-        <div><span class="mono">Defaults detected</span><b class="c-coral">0</b></div>
+        <div><span class="mono">Tapılan defolt</span><b class="c-coral">0</b></div>
         <div><span class="mono">Dummy ROC-AUC</span><b>0.500</b></div>
       </div>
-      <p class="note">Hence ROC-AUC, PR-AUC (baseline 0.081) and calibration — never raw accuracy.</p>
+      <p class="note">Buna görə xam accuracy yox, ROC-AUC, PR-AUC (baza 0.081) və kalibrasiya istifadə olunur.</p>
     </div>
     <div class="viz viz--imb">
       <div class="donut">
-        <svg viewBox="0 0 200 200" aria-label="91.9 percent repaid, 8.1 percent default">
+        <svg viewBox="0 0 200 200" aria-label="91.9 faiz ödənib, 8.1 faiz defolt">
           <circle cx="100" cy="100" r="78" class="donut__bg"/>
           <circle cx="100" cy="100" r="78" class="donut__ok" id="donutOk"/>
           <circle cx="100" cy="100" r="78" class="donut__bad" id="donutBad"/>
         </svg>
-        <div class="donut__mid"><b class="num" data-to="8.07" data-fmt="2">0</b><span>% default</span></div>
+        <div class="donut__mid"><b class="num" data-to="8.07" data-fmt="2">0</b><span>% defolt</span></div>
       </div>
       <div class="agebars">
-        <p class="viz__label mono">Holdout default rate by age group</p>
+        <p class="viz__label mono">Yaş qrupları üzrə holdout defolt dərəcəsi</p>
         <div id="ageBars" class="vbars"></div>
       </div>
     </div>
-    <p class="src mono">Sources: docs/data/quality-report.md · reports/fairness_summary_xgb-20261124-a9b6c81.md</p>
+    <p class="src mono">Mənbələr: docs/data/quality-report.md · reports/fairness_summary_xgb-20261124-a9b6c81.md</p>
   </div>
 </section>
 
-<!-- 05 · Features -->
+<!-- 05 · Feature-lar -->
 <section class="scene" data-station="5" data-title="Feature engineering">
   <div class="stage">
     <div class="copy">
-      <p class="meta mono"><span>05</span>Feature Engineering &amp; Leakage Safeguards<em>Member 3 · EDA &amp; Feature Engineer</em></p>
-      <h2 class="split">Domain features &amp; <em>leakage prevention</em></h2>
-      <p class="lede"><b class="num" data-to="23" data-fmt="int">0</b> engineered <code>ft_</code> features join the processed columns for a final model input of <b>242</b>.</p>
+      <p class="meta mono"><span>05</span>Feature engineering və leakage qorunması<em>Üzv 3 · EDA və Feature Engineer</em></p>
+      <h2 class="split">Domen feature-ları və <em>leakage-in qarşısının alınması</em></h2>
+      <p class="lede"><b class="num" data-to="23" data-fmt="int">0</b> yaradılmış <code>ft_</code> feature və <b>114</b> v2 tarixçə aqreqatı emal olunmuş sütunlara qoşulur — modelin son girişi <b>354</b> feature-dır (əvvəl 242).</p>
       <ul class="points">
-        <li>External-source composites — <code>ft_ext_source_mean</code>, <code>_min</code>, <code>_prod</code>.</li>
-        <li>Payment burden — <code>ft_credit_term</code>, <code>ft_credit_goods_ratio</code>, debt/credit ratios.</li>
-        <li>Leakage checks: TARGET absent from the matrix · no post-application rows · <code>code_gender</code> excluded · no suspiciously dominant feature.</li>
+        <li>Xarici mənbə kompozitləri — <code>ft_ext_source_mean</code>, <code>_min</code>, <code>_prod</code>; ödəniş yükü — <code>ft_credit_term</code>, <code>ft_credit_goods_ratio</code>.</li>
+        <li>Sınanıb, rədd edilib: 6 əlavə namizəd qrup (ext_source qarşılıqlı təsirləri, nisbətlər) və 11 çıxarma qrupu — qazanc yoxdur.</li>
+        <li>Leakage yoxlamaları: TARGET matrisdə yoxdur · müraciətdən sonrakı sətir yoxdur · <code>code_gender</code> xaric edilib · şübhəli dominant feature yoxdur.</li>
+        <li>SHAP: v2 qrupları əhəmiyyətin 19.5%-i; dominant feature yoxdur (top-1 payı 6.8%).</li>
       </ul>
     </div>
     <div class="viz viz--uni">
-      <p class="viz__label mono">Univariate signal |AUC − 0.5| · <span class="c-cyan">■</span> engineered <span class="c-dim">■</span> raw</p>
+      <p class="viz__label mono">Univariate siqnal |AUC − 0.5| · <span class="c-cyan">■</span> yaradılmış <span class="c-dim">■</span> xam</p>
       <div id="uniBars" class="hbars"></div>
-      <p class="viz__foot mono">Signal indicator only — not model quality.</p>
+      <p class="viz__foot mono">Yalnız siqnal göstəricisidir — model keyfiyyəti deyil.</p>
     </div>
-    <p class="src mono">Sources: docs/features/feature-catalogue.md · docs/features/eda-leakage-report.md</p>
+    <p class="src mono">Mənbələr: docs/features/feature-catalogue.md · docs/features/eda-leakage-report.md · docs/improvement-log.md · reports/shap_proxy_xgb-frozenv2-20261202-c0b4bb4.json</p>
   </div>
 </section>
 
 <!-- 06 · Benchmark -->
-<section class="scene" data-station="6" data-title="Benchmarking">
+<section class="scene" data-station="6" data-title="Benchmark">
   <div class="stage">
     <div class="copy">
-      <p class="meta mono"><span>06</span>Model Selection<em>Member 4 · Machine Learning Modeler</em></p>
-      <h2 class="split">Linear vs. <em>tree ensembles</em></h2>
-      <p class="lede">Every candidate ran on the same split, the same five stratified folds and the same feature set.</p>
+      <p class="meta mono"><span>06</span>Model seçimi<em>Üzv 4 · Machine Learning Modeler</em></p>
+      <h2 class="split">Xətti modellər və <em>ağac ansamblları</em></h2>
+      <p class="lede">Bütün namizədlər eyni split, eyni beş stratified fold və eyni feature dəsti üzərində sınaqdan keçirilib.</p>
       <ul class="points">
-        <li><b>Logistic regression</b> — interpretable industry baseline (with winsorizer).</li>
-        <li><b>Random forest</b> — bagging reduces variance across random subsets.</li>
-        <li><b>Gradient boosting</b> — each new tree fits the errors of the ensemble so far.</li>
+        <li><b>Logistic regression</b> — izah edilə bilən sənaye baseline-ı (winsorizer ilə).</li>
+        <li><b>Random forest</b> — bagging təsadüfi alt çoxluqlar üzrə variasiyanı azaldır.</li>
+        <li><b>Gradient boosting</b> — hər yeni ağac ansamblın indiyədək etdiyi səhvləri düzəldir.</li>
       </ul>
-      <p class="note">LightGBM vs XGBoost differs within fold std (~0.001). XGBoost was chosen on its tuned score and GPU speed.</p>
+      <p class="note">Təkmilləşdirmə run-unda (354 feature, 5 seed) ən yaxşı ansambl tək XGBoost-dan cəmi <b>+0.0003 AUC</b> yaxşıdır — qəbul həddi +0.001-dən aşağı. Ansambl rədd edildi, daha sadə tək model saxlanıldı.</p>
     </div>
     <div class="viz viz--bench">
-      <p class="viz__label mono">5-fold OOF ROC-AUC · train part (246,008 rows)</p>
+      <p class="viz__label mono">İlkin benchmark · 242 feature · 5-fold OOF ROC-AUC (246,008 sətir)</p>
       <div id="benchBars" class="hbars hbars--bench"></div>
+      <div class="ib">
+        <p class="viz__label mono">Təkmilləşdirmə run-u · 354 feature · OOF, 5 seed orta</p>
+        <div class="ib__head mono"><span>model</span><span>ROC-AUC</span><span>PR-AUC</span></div>
+        <div id="improveRows"></div>
+      </div>
     </div>
-    <p class="src mono">Source: docs/agent-handoffs/04-to-05-xgb-bundle.md</p>
+    <p class="src mono">Mənbələr: docs/agent-handoffs/04-to-05-xgb-bundle.md · docs/improvement-log.md (C1) · docs/agent-handoffs/04-to-05-candidate.md</p>
   </div>
 </section>
 
@@ -223,185 +234,201 @@
 <section class="scene" data-station="7" data-title="XGBoost">
   <div class="stage">
     <div class="copy">
-      <p class="meta mono"><span>07</span>Hyperparameter Optimisation<em>Member 4 · Machine Learning Modeler</em></p>
-      <h2 class="split">Gradient boosting, <em>tuned</em></h2>
-      <p class="lede">Native missing-value paths, sparsity handling and an L2-regularised objective suit a wide, gap-filled tabular dataset.</p>
+      <p class="meta mono"><span>07</span>Hiperparametr optimallaşdırması<em>Üzv 4 · Machine Learning Modeler</em></p>
+      <h2 class="split">Gradient boosting, <em>tənzimlənmiş</em></h2>
+      <p class="lede">Daxili missing-value yolları, seyrək dataya dözümlülük və L2-regulyarizasiyalı objective boşluqlarla dolu geniş cədvəl datasına uyğundur.</p>
       <ul class="points">
-        <li>Random search, 10 trials, seed 42, train-part CV only.</li>
-        <li><code>device: auto</code> — CUDA when available, CPU fallback; CPU and GPU predictions agree to ~1e-8.</li>
-        <li>Imbalance weighting (<code>scale_pos_weight=11.4</code>) tested: no gain.</li>
+        <li><b>Optuna TPE, 96 cəhd</b> GPU-da (RTX 4060, CUDA, açıq <code>device</code> — səssiz CPU fallback yoxdur), yalnız train fold-larında.</li>
+        <li>Sabit iterasiya ilə 4 seed-də kontrola qarşı yenidən ölçülüb: <b>+0.0017 AUC / +0.0035 PR</b>.</li>
+        <li>Rədd edilib: <code>scale_pos_weight</code> (AUC pisləşdi, ECE 0.11–0.27) və monotone məhdudiyyətlər (qazanc yoxdur).</li>
+        <li>GPU və CPU proqnozu arasındakı fərq ≈ 6e-7 (Docker parity).</li>
       </ul>
     </div>
     <div class="viz viz--hyper">
-      <p class="viz__label mono">Selected configuration · configs/training.yaml</p>
+      <p class="viz__label mono">Seçilmiş konfiqurasiya · configs/training_frozen_v2_proposal.yaml</p>
       <dl class="hyper" id="hyperGrid"></dl>
-      <div class="boost">
-        <p class="mono">Sequential trees · each corrects the previous residual <span class="tag tag--illu">schematic</span></p>
-        <div class="boost__row" id="boostRow"></div>
+      <div class="wfall">
+        <p class="viz__label mono">Təkmilləşdirmə addımları · ROC-AUC</p>
+        <div id="wfallBars"></div>
+        <p class="viz__foot mono">İlk dörd sütun train OOF-dur; holdout ayrıca ölçüdür, OOF addımı deyil. Δ hər addımın öz kontroluna qarşı ölçülüb. Ox 0.785 → 0.796.</p>
       </div>
     </div>
-    <p class="src mono">Sources: docs/agent-handoffs/04-to-05-xgb-bundle.md · README.md</p>
+    <p class="src mono">Mənbələr: docs/agent-handoffs/04-to-01-phaseB2.md · docs/improvement-log.md · docs/improvement-summary.md · docs/agent-handoffs/06-to-01-phaseE.md</p>
   </div>
 </section>
 
-<!-- 08 · Evaluation -->
-<section class="scene" data-station="8" data-title="Evaluation">
+<!-- 08 · Qiymətləndirmə -->
+<section class="scene" data-station="8" data-title="Qiymətləndirmə">
   <div class="stage stage--wide">
     <div class="copy">
-      <p class="meta mono"><span>08</span>Validation &amp; Calibration<em>Member 5 · Validation &amp; Explainability</em></p>
-      <h2 class="split">Evaluation &amp; <em>probability calibration</em></h2>
+      <p class="meta mono"><span>08</span>Validasiya və kalibrasiya<em>Üzv 5 · Validation və Explainability Specialist</em></p>
+      <h2 class="split">Qiymətləndirmə və <em>ehtimal kalibrasiyası</em></h2>
       <div class="split-proto">
         <div><b class="num" data-to="246008" data-fmt="int">0</b><span>train · 5-fold OOF</span></div>
-        <div><b class="num" data-to="61503" data-fmt="int">0</b><span>holdout · used once</span></div>
+        <div><b class="num" data-to="61503" data-fmt="int">0</b><span>holdout · bir dəfə istifadə</span></div>
       </div>
       <div class="metrics">
-        <div><span class="mono">ROC-AUC</span><b class="num" data-to="0.790" data-fmt="3">0</b><em>CI 0.783–0.797</em></div>
-        <div><span class="mono">PR-AUC</span><b class="num" data-to="0.290" data-fmt="3">0</b><em>3.6× baseline 0.081</em></div>
-        <div><span class="mono">Brier</span><b class="num" data-to="0.0655" data-fmt="4">0</b><em>after Platt</em></div>
-        <div><span class="mono">ECE</span><b class="num" data-to="0.0021" data-fmt="4">0</b><em>after Platt</em></div>
+        <div><span class="mono">ROC-AUC · namizəd</span><b class="num" data-to="0.7946" data-fmt="4">0</b><em>CI 0.7882–0.8012 · əvvəl 0.7900</em></div>
+        <div><span class="mono">PR-AUC</span><b class="num" data-to="0.2995" data-fmt="4">0</b><em>baza 0.081 · əvvəl 0.2904</em></div>
+        <div><span class="mono">Brier</span><b class="num" data-to="0.06504" data-fmt="5">0</b><em>Platt-dan sonra · əvvəl 0.06549</em></div>
+        <div><span class="mono">ECE</span><b class="num" data-to="0.0022" data-fmt="4">0</b><em>Platt-dan sonra · əvvəl 0.0021</em></div>
       </div>
+      <p class="note">OOF 0.7911 / 0.2840 (əvvəl 0.7869 / 0.2768). Holdout əvvəllər baseline üçün açılıb; bu namizəd üçün hədlər donduqdan sonra <b>bir dəfə</b> açılıb (qərar 0005). CI-lər üst-üstə düşür; cütləşmiş əhəmiyyət testi aparılmayıb. Status: <b>validasiyadan keçib, təsdiqlənməyib</b>.</p>
     </div>
     <div class="viz viz--eval">
       <div class="rel">
-        <p class="viz__label mono">Reliability · holdout, 10 equal-count bins</p>
-        <svg id="relChart" viewBox="0 0 300 300" aria-label="Calibration reliability diagram"></svg>
+        <p class="viz__label mono">Reliability · holdout, 10 bərabər-say bin</p>
+        <svg id="relChart" viewBox="0 0 300 300" aria-label="Kalibrasiya reliability diaqramı"></svg>
       </div>
       <div class="bands">
-        <p class="viz__label mono">Risk bands · holdout <span class="tag">provisional thresholds</span></p>
+        <p class="viz__label mono">Risk bandları · holdout <span class="tag">müvəqqəti hədlər</span></p>
         <div id="bandRows"></div>
-        <p class="viz__foot mono">High = positive: precision 0.308 · recall 0.377. Thresholds chosen on OOF; no business approval.</p>
+        <p class="viz__foot mono">High = pozitiv: precision 0.317 · recall 0.392 (əvvəl 0.308 / 0.377). Hədlər OOF-da seçilib — fərziyyədir; biznes təsdiqi yoxdur.</p>
       </div>
     </div>
-    <p class="src mono">Source: reports/holdout_xgb-20261124-a9b6c81.json · reports/model_card_xgb-20261124-a9b6c81.md</p>
+    <p class="src mono">Mənbələr: reports/holdout_xgb-frozenv2-20261202-c0b4bb4.json · reports/validation_report_xgb-frozenv2-20261202-c0b4bb4.md · docs/decisions/0005</p>
   </div>
 </section>
 
-<!-- 09 · SHAP & fairness -->
-<section class="scene" data-station="9" data-title="SHAP & fairness">
+<!-- 09 · SHAP və fairness -->
+<section class="scene" data-station="9" data-title="SHAP və fairness">
   <div class="stage stage--wide">
     <div class="copy">
-      <p class="meta mono"><span>09</span>Explainability &amp; Responsible AI<em>Member 5 · Validation &amp; Explainability</em></p>
-      <h2 class="split">SHAP &amp; the <em>fairness audit</em></h2>
-      <p class="lede">TreeSHAP attributes each prediction to its features. It explains model behaviour — <b>not</b> cause and effect.</p>
+      <p class="meta mono"><span>09</span>İzah edilə bilənlik və məsuliyyətli AI<em>Üzv 5 · Validation və Explainability Specialist</em></p>
+      <h2 class="split">SHAP və <em>fairness auditi</em></h2>
+      <p class="lede">TreeSHAP hər proqnozu feature-lar arasında bölüşdürür. O, modelin davranışını izah edir — səbəb-nəticə əlaqəsini <b>sübut etmir</b>.</p>
       <div class="fair" id="fairRows"></div>
-      <p class="note"><code>code_gender</code> is excluded from training, yet proxies still carry it. Removing age features does not shrink the age gap (AUC −0.0018). Fairness is <b>not</b> proven — Medium/High cases need human review.</p>
+      <p class="note">Yaş üzrə High payı fərqi holdout-da 14.1 → <b>15.0 pp</b> genişlənib; defolt fərqini izləyir, yaş qruplarında kalibrasiya fərqi ≤ 0.002 — biznes/hüquqi baxış lazımdır. Gender, region və peşə fərqləri daralıb. v2 feature-ları zəif proksidir (gender AUC 0.64, yaş R² 0.18). <code>code_gender</code> modeldə yoxdur. Ədalətlilik <b>sübut olunmayıb</b> — Medium/High hallar insan baxışı tələb edir.</p>
     </div>
     <div class="viz viz--shap">
-      <p class="viz__label mono">Global · mean |SHAP| (log-odds), holdout</p>
+      <p class="viz__label mono">Qlobal · orta |SHAP| (log-odds), holdout</p>
       <div id="shapBars" class="hbars hbars--shap"></div>
       <div class="wf">
-        <p class="viz__label mono">Local explanation <span class="tag tag--illu">illustrative layout · not a real applicant</span></p>
+        <p class="viz__label mono">Lokal izah <span class="tag tag--illu">illüstrativ forma · real müraciətçi deyil</span></p>
         <div class="wf__row" id="wfRow"></div>
       </div>
     </div>
-    <p class="src mono">Sources: reports/holdout_xgb-20261124-a9b6c81.json · reports/fairness_summary_xgb-20261124-a9b6c81.md · reports/fairness_age_ablation.md</p>
+    <p class="src mono">Mənbələr: reports/holdout_xgb-frozenv2-20261202-c0b4bb4.json · reports/subgroups_xgb-frozenv2-20261202-c0b4bb4_holdout.md · reports/validation_report_xgb-frozenv2-20261202-c0b4bb4.md · reports/shap_proxy_xgb-frozenv2-20261202-c0b4bb4.json</p>
   </div>
 </section>
 
 <!-- 10 · API -->
-<section class="scene" data-station="10" data-title="FastAPI service">
+<section class="scene" data-station="10" data-title="FastAPI servisi">
   <div class="stage">
     <div class="copy">
-      <p class="meta mono"><span>10</span>Software Architecture &amp; Serving<em>Member 6 · Backend &amp; MLOps Engineer</em></p>
-      <h2 class="split">Production-style <em>FastAPI</em> service</h2>
-      <p class="lede">A containerised scoring API on port 8000 that only loads a validated bundle with a risk policy.</p>
+      <p class="meta mono"><span>10</span>Proqram arxitekturası və serving<em>Üzv 6 · Backend və MLOps Engineer</em></p>
+      <h2 class="split">Production üslubunda <em>FastAPI</em> servisi</h2>
+      <p class="lede">8000 portunda konteynerləşdirilmiş skorinq API-si — yalnız risk siyasəti olan, validasiyadan keçmiş bundle-ı yükləyir.</p>
       <ul class="points">
-        <li>Pydantic schema → <b>422</b> on invalid payloads; <b>503</b> without an approved bundle.</li>
-        <li>Derived <code>ft_*</code> features computed server-side with the training code.</li>
-        <li>Logs hold only prediction_id, model version, band and latency — no applicant inputs.</li>
+        <li>Pydantic schema → yanlış payload-da <b>422</b>; təsdiqlənmiş bundle olmadıqda <b>503</b>.</li>
+        <li>Törəmə <code>ft_*</code> feature-lar serverdə train kodu ilə hesablanır.</li>
+        <li>Ensemble bundle dəstəyi (qərar 0006: average / weighted / stack, geriyə uyğun).</li>
+        <li>Tarixçəsi olmayan müraciətçi: say sütunları = 0, nisbətlər = NaN — train ilə eyni.</li>
+        <li>Latency, CPU, <code>/predict</code> tək sətir: p50 178 → 236 ms, p95 199 → 305 ms (yük altında ölçülüb; 3178 ağac, əvvəl 900).</li>
       </ul>
-      <div class="tests"><b class="num" data-to="139" data-fmt="int">0</b><span>automated tests passing at the last recorded run — unit, contract, validation, integration, smoke</span></div>
+      <div class="tests"><b class="num" data-to="228" data-fmt="int">0</b><span>keçən avtomatik test, 1 skip (Docker parity — ayrıca işlədilib, keçib) — unit, contract, validasiya, integration, smoke</span></div>
     </div>
     <div class="viz viz--api">
-      <p class="viz__label mono">POST /explain · request path</p>
+      <p class="viz__label mono">POST /explain · sorğunun yolu</p>
       <ol class="seq" id="seq">
-        <li><i>01</i><b>Client</b><span>JSON applicant payload</span></li>
-        <li><i>02</i><b>Pydantic validation</b><span>types, ranges · 422 on failure</span></li>
-        <li><i>03</i><b>Feature code</b><span>same <code>src/features</code> as training</span></li>
-        <li><i>04</i><b>Calibrated bundle</b><span>XGBoost → Platt → risk policy</span></li>
-        <li><i>05</i><b>Response</b><span>probability · band · prediction_id · SHAP factors · disclaimer</span></li>
+        <li><i>01</i><b>Client</b><span>JSON müraciətçi payload-ı</span></li>
+        <li><i>02</i><b>Pydantic validasiyası</b><span>tiplər, aralıqlar · xətada 422</span></li>
+        <li><i>03</i><b>Feature kodu</b><span>train-dəki eyni <code>src/features</code></span></li>
+        <li><i>04</i><b>Kalibrasiya olunmuş bundle</b><span>XGBoost → Platt → risk siyasəti</span></li>
+        <li><i>05</i><b>Cavab</b><span>ehtimal · band · prediction_id · SHAP faktorları · disclaimer</span></li>
       </ol>
       <div class="endpoints mono">
         <span>GET /health</span><span>GET /model-info</span><span>POST /predict</span><span>POST /explain</span><span>POST /predict/batch</span>
       </div>
     </div>
-    <p class="src mono">Sources: README.md · docs/contracts/prediction-api.md · api/main.py</p>
+    <p class="src mono">Mənbələr: README.md · docs/contracts/prediction-api.md · docs/decisions/0006 · docs/agent-handoffs/06-to-01-phaseE.md</p>
   </div>
 </section>
 
 <!-- 11 · UI -->
-<section class="scene" data-station="11" data-title="Specialist UI">
+<section class="scene" data-station="11" data-title="Mütəxəssis UI">
   <div class="stage">
     <div class="copy">
-      <p class="meta mono"><span>11</span>Interface &amp; Workflow<em>Member 6 · Backend &amp; MLOps Engineer</em></p>
-      <h2 class="split">Underwriter <em>decision-support</em> UI</h2>
-      <p class="lede">A four-page Streamlit app on port 8501 that talks to the API — every view carries the decision-support disclaimer.</p>
+      <p class="meta mono"><span>11</span>İnterfeys və iş axını<em>Üzv 6 · Backend və MLOps Engineer</em></p>
+      <h2 class="split">Kredit mütəxəssisi üçün <em>qərar dəstəyi</em> UI</h2>
+      <p class="lede">8501 portunda API ilə işləyən dörd səhifəli Streamlit tətbiqi — hər görünüşdə qərar dəstəyi xəbərdarlığı var.</p>
       <ul class="points">
-        <li><code>docker compose</code> brings up API :8000 and UI :8501.</li>
-        <li>Python 3.13-slim image, pinned CPU dependencies, non-root user, healthcheck.</li>
-        <li>Model bundle mounted read-only — never baked into the image.</li>
+        <li><code>docker compose</code> API :8000 və UI :8501-i birlikdə qaldırır.</li>
+        <li>Python 3.13-slim image, pinlənmiş CPU asılılıqları, non-root istifadəçi, healthcheck — Python 3.13-də öyrədilmiş bundle-ı yüklədiyi yoxlanılıb.</li>
+        <li>CPU ↔ CUDA parity: max |Δ| 6.3e-7 (tolerans 1e-6).</li>
+        <li>Model bundle read-only qoşulur — image-ə daxil edilmir.</li>
       </ul>
     </div>
     <div class="viz viz--ui">
-      <p class="viz__label mono">Streamlit pages <span class="tag tag--illu">schematic · not screenshots</span></p>
+      <p class="viz__label mono">Streamlit səhifələri <span class="tag tag--illu">sxematik · screenshot deyil</span></p>
       <div class="screens">
-        <article class="screen"><i>01</i><b>Overview</b><p>Model version, validation status, feature count, metrics table.</p></article>
-        <article class="screen"><i>02</i><b>Single Applicant</b><p>Form input → probability and Low / Medium / High band.</p></article>
-        <article class="screen"><i>03</i><b>Risk Explanation</b><p>SHAP factors pushing the score up or down.</p></article>
-        <article class="screen"><i>04</i><b>Batch / Portfolio</b><p>CSV upload, row-level errors, band distribution.</p></article>
+        <article class="screen"><i>01</i><b>Overview</b><p>Model versiyası, validasiya statusu, feature sayı, metrik cədvəli.</p></article>
+        <article class="screen"><i>02</i><b>Single Applicant</b><p>Forma girişi → ehtimal və Low / Medium / High band.</p></article>
+        <article class="screen"><i>03</i><b>Risk Explanation</b><p>Skoru yuxarı və ya aşağı çəkən SHAP faktorları.</p></article>
+        <article class="screen"><i>04</i><b>Batch / Portfolio</b><p>CSV yükləmə, sətir səviyyəsində xətalar, band paylanması.</p></article>
       </div>
     </div>
-    <p class="src mono">Sources: app/streamlit_app.py · deployment/README.md · deployment/Dockerfile</p>
+    <p class="src mono">Mənbələr: app/streamlit_app.py · deployment/Dockerfile · docs/agent-handoffs/06-to-01-phaseE.md</p>
   </div>
 </section>
 
-<!-- 12 · Governance -->
-<section class="scene" data-station="12" data-title="Governance">
+<!-- 12 · İdarəetmə -->
+<section class="scene" data-station="12" data-title="İdarəetmə">
   <div class="stage stage--wide">
     <div class="copy copy--center">
-      <p class="meta mono"><span>12</span>Governance &amp; Outlook<em>Member 1 · Solutions Architect &amp; Team Lead</em></p>
-      <h2 class="split">Limits, governance &amp; <em>what comes next</em></h2>
+      <p class="meta mono"><span>12</span>İdarəetmə və perspektiv<em>Üzv 1 · Solutions Architect və Team Lead</em></p>
+      <h2 class="split">Məhdudiyyətlər, idarəetmə və <em>növbəti addımlar</em></h2>
     </div>
-    <div class="matrix">
+    <div class="matrix matrix--4">
       <div class="matrix__col">
-        <p class="mono c-cyan">Capabilities</p>
+        <p class="mono c-cyan">İmkanlar</p>
         <ul>
-          <li>Calibrated default probability, 0.790 holdout ROC-AUC</li>
-          <li>Low / Medium / High banding with SHAP factors</li>
-          <li>Leakage-checked, versioned, reproducible pipeline</li>
-          <li>API + UI + Docker, 139 tests</li>
+          <li>Kalibrasiya olunmuş defolt ehtimalı, 0.795 holdout ROC-AUC (validasiyadan keçmiş namizəd)</li>
+          <li>SHAP faktorları ilə Low / Medium / High bandlaşdırma</li>
+          <li>Leakage yoxlanmış, versiyalı, təkrarlana bilən pipeline</li>
+          <li>API + UI + Docker, 228 test</li>
         </ul>
       </div>
       <div class="matrix__col">
-        <p class="mono c-coral">Known constraints</p>
+        <p class="mono c-blue">Təkmilləşdirmə run-u</p>
         <ul>
-          <li>No timestamps → no out-of-time backtest</li>
-          <li>FN:FP cost ratio and band thresholds are hypotheses awaiting credit-committee sign-off</li>
-          <li>Age, gender-proxy and region gaps documented, not resolved</li>
-          <li>Kaggle data licence must be checked before any real use</li>
+          <li><b>İşlədi:</b> v2 aqreqatlar +0.0028 AUC / +0.0041 PR; tuning +0.0017 / +0.0035; cəmi OOF +0.0042 / +0.0072</li>
+          <li><b>İşləmədi:</b> class weighting, monotone məhdudiyyətlər, namizəd/çıxarma feature qrupları, ansambllar</li>
+          <li>Tamamlandı: Optuna 96 cəhd, ansambl müqayisəsi, 3 / 6 / 12 aylıq pəncərələr, DuckDB</li>
         </ul>
       </div>
       <div class="matrix__col">
-        <p class="mono c-amber">Roadmap</p>
+        <p class="mono c-coral">Məlum məhdudiyyətlər</p>
         <ul>
-          <li>Larger Optuna studies (first 50-trial run: +0.001 AUC, below the bar)</li>
-          <li>Ensembles — bundle contract already allows average / weighted / stack</li>
-          <li>Windowed aggregates over 3 / 6 / 12 / 24 months</li>
-          <li>Legal review before any real use: EU AI Act high-risk, GDPR Art. 22, DPIA</li>
+          <li>Zaman sütunu yoxdur → out-of-time backtest mümkün deyil</li>
+          <li>FN:FP xərc nisbəti və band hədləri kredit komitəsinin təsdiqini gözləyən fərziyyələrdir</li>
+          <li>Yaş, gender-proksi və region fərqləri sənədləşib, həll olunmayıb</li>
+          <li>Adversarial AUC 0.92 — drift qalır; 96 cəhdlik axtarışdan sonra OOF bir az optimistdir; GPU nəticələri bit-dəqiq deyil (seed std ≈ 0.0002)</li>
+          <li>Real istifadədən əvvəl Kaggle data lisenziyası yoxlanmalıdır</li>
+        </ul>
+      </div>
+      <div class="matrix__col">
+        <p class="mono c-amber">Yol xəritəsi</p>
+        <ul>
+          <li>Bundle-ı təsdiqləmək və serving-i keçirmək</li>
+          <li>Bank demo DB və Supabase-i v2 sütunlarına köçürmək</li>
+          <li>Daha çox feature engineering — ən böyük rıçaq</li>
+          <li>Yaş fərqi və hədlərin biznes/hüquqi baxışı; cütləşmiş əhəmiyyət testi</li>
+          <li>Real istifadədən əvvəl hüquqi baxış: EU AI Act yüksək risk, GDPR Maddə 22, DPIA</li>
         </ul>
       </div>
     </div>
-    <p class="src mono">Sources: README.md · docs/decisions/0004, 0006 · docs/features/new-aggregate-features-spec.md · docs/improvement-log.md</p>
+    <p class="src mono">Mənbələr: docs/improvement-summary.md · docs/improvement-log.md · docs/decisions/0004–0007 · README.md</p>
   </div>
 </section>
 
-<!-- Close -->
-<section class="scene scene--end" data-station="13" data-title="Close">
+<!-- Yekun -->
+<section class="scene scene--end" data-station="13" data-title="Yekun">
   <div class="stage">
     <div class="end">
       <p class="kicker mono reveal-up">Human in the loop</p>
-      <h2 class="end__title split">The model <em>informs.</em> People <em>decide.</em></h2>
-      <p class="end__lede reveal-up">A demo and academic prototype. Not an automated credit approval system and not a production lending solution.</p>
+      <h2 class="end__title split">Model <em>məlumat verir.</em> İnsan <em>qərar verir.</em></h2>
+      <p class="end__lede reveal-up">Demo və akademik prototip. Avtomatik kredit təsdiqi sistemi deyil və production kredit həlli deyil.</p>
       <a class="end__link mono reveal-up" href="https://github.com/knn0508/Credit-risk" target="_blank" rel="noopener">github.com/knn0508/Credit-risk ↗</a>
     </div>
   </div>
@@ -409,13 +436,13 @@
 
 </main>
 
-<noscript><p class="noscript">This presentation needs JavaScript for its 3D scenes; all content is still readable above.</p></noscript>
+<noscript><p class="noscript">Bu təqdimatın 3D səhnələri üçün JavaScript lazımdır; bütün məzmun yuxarıda oxuna bilir.</p></noscript>
 
 <script src="vendor/three.min.js"></script>
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/ScrollTrigger.min.js"></script>
-<script src="js/data.js"></script>
-<script src="js/scene.js"></script>
-<script src="js/main.js"></script>
+<script src="js/data.js?v=3"></script>
+<script src="js/scene.js?v=3"></script>
+<script src="js/main.js?v=3"></script>
 </body>
 </html>

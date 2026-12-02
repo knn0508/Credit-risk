@@ -72,16 +72,24 @@
       r.innerHTML = `<span title="${t.grain}">${t.label}</span><div class="tb__track"><i data-s="${w.toFixed(3)}"></i></div><b>${t.rows.toLocaleString('en-US')}</b>`;
       host.appendChild(r);
     });
-    const f = document.createElement('p'); f.className = 'viz__foot mono'; f.style.marginTop = '6px'; f.textContent = 'log scale'; host.appendChild(f);
+    const f = document.createElement('p'); f.className = 'viz__foot mono'; f.style.marginTop = '6px'; f.textContent = 'loqarifmik şkala'; host.appendChild(f);
   })();
 
   // 03 PSI rows
   (function () {
     const host = $('#psiChart');
     D.psi.top.forEach(d => {
-      const r = document.createElement('div'); r.className = 'psi__r' + (d.bb ? ' is-bb' : '');
+      const r = document.createElement('div'); r.className = 'psi__r' + (d.drop ? ' is-bb' : '');
+      r.title = d.drop === 'ann' ? 'çıxarılıb · qərar 0007' : d.drop === 'bb' ? 'çıxarılıb · qərar 0003' : 'saxlanılıb';
       r.innerHTML = `<span>${d.col}</span><div class="psi__t"><i data-s="${(d.v / 1.8).toFixed(3)}"></i></div><b>${d.v.toFixed(2)}</b>`;
       host.appendChild(r);
+    });
+    // adversarial validation AUC (axis 0.5 → 1.0)
+    const adv = $('#advBars');
+    D.adversarial.forEach(d => {
+      const r = document.createElement('div'); r.className = 'hb hb--adv';
+      r.innerHTML = `<span>${d.set}</span><div class="hb__t"><i data-s="${((d.auc - 0.5) / 0.5).toFixed(3)}"></i></div><b>${d.auc.toFixed(4)}</b>`;
+      adv.appendChild(r);
     });
   })();
 
@@ -122,16 +130,34 @@
       r.addEventListener('mouseleave', () => gl && CRScene.highlight(-1));
       host.appendChild(r);
     });
-    const f = document.createElement('p'); f.className = 'viz__foot mono'; f.textContent = 'Axis 0.70 → 0.80 · Dummy sits at 0.50 (off-axis) · hover a row to light its column';
+    const f = document.createElement('p'); f.className = 'viz__foot mono'; f.textContent = 'Ox 0.70 → 0.80 · Dummy 0.50-dədir (oxdan kənar) · sütunu işıqlandırmaq üçün sətrin üzərinə gəlin';
     host.after(f);
+    // improvement-run comparison (354 features, 5 seeds)
+    const ir = $('#improveRows');
+    D.improveBench.forEach(d => {
+      const r = document.createElement('div'); r.className = 'ib__r mono' + (d.chosen ? ' is-chosen' : '') + (d.ens ? ' is-ens' : '');
+      r.innerHTML = `<span>${d.m}${d.chosen ? ' <em>seçildi</em>' : d.ens ? ' <em>rədd</em>' : ''}</span><b>${d.auc.toFixed(4)}</b><b>${d.pr.toFixed(4)}</b>`;
+      ir.appendChild(r);
+    });
   })();
 
-  // 07 hyperparameters + schematic boosting residuals
+  // 07 hyperparameters + improvement waterfall (exact values from docs/improvement-summary.md / improvement-log.md)
   (function () {
     const host = $('#hyperGrid');
     D.hyper.forEach(([k, v]) => { const d = document.createElement('div'); d.innerHTML = `<dt>${k}</dt><dd>${v}</dd>`; host.appendChild(d); });
-    const row = $('#boostRow');
-    for (let k = 0; k < 18; k++) { const i = document.createElement('i'); i.dataset.s = Math.pow(0.85, k).toFixed(3); row.appendChild(i); }
+    const wf = $('#wfallBars'), lo = 0.785, hi = 0.796, X = v => clamp((v - lo) / (hi - lo)) * 100;
+    let prev = null;
+    D.waterfall.forEach((d, k) => {
+      let a, b, cls;
+      if (d.holdout) { a = 0; b = X(d.v); cls = 'is-hold'; }
+      else if (prev === null) { a = 0; b = X(d.v); cls = 'is-base'; }
+      else { a = X(Math.min(prev, d.v)); b = X(Math.max(prev, d.v)); cls = d.v >= prev ? 'is-up' : 'is-down'; }
+      const delta = d.d ? `<small>${d.d}</small>` : '';
+      const r = document.createElement('div'); r.className = 'wfb ' + cls;
+      r.innerHTML = `<span>${d.l}</span><div class="wfb__t"><i data-s="1" style="left:${a.toFixed(2)}%;width:${Math.max(0.8, b - a).toFixed(2)}%"></i></div><b>${d.txt || d.v.toFixed(4)}${delta}</b>`;
+      wf.appendChild(r);
+      if (!d.holdout) prev = d.v;
+    });
   })();
 
   // 08 reliability diagram + bands
@@ -147,17 +173,17 @@
     h += `<line class="diag" x1="${X(0)}" y1="${Y(0)}" x2="${X(max)}" y2="${Y(max)}"/>`;
     const pts = D.holdout.reliability.map(([p, o]) => `${X(p).toFixed(1)},${Y(o).toFixed(1)}`).join(' ');
     h += `<polyline class="curve" id="relCurve" points="${pts}"/>`;
-    D.holdout.reliability.forEach(([p, o]) => { h += `<circle class="pt" cx="${X(p).toFixed(1)}" cy="${Y(o).toFixed(1)}" r="3.2"><title>predicted ${(p * 100).toFixed(1)}% · observed ${(o * 100).toFixed(1)}%</title></circle>`; });
-    h += `<text x="${X(max / 2)}" y="${S - 4}" text-anchor="middle">mean predicted probability</text>`;
-    h += `<text transform="translate(9 ${Y(max / 2)}) rotate(-90)" text-anchor="middle">observed default rate</text>`;
+    D.holdout.reliability.forEach(([p, o]) => { h += `<circle class="pt" cx="${X(p).toFixed(1)}" cy="${Y(o).toFixed(1)}" r="3.2"><title>proqnoz ${(p * 100).toFixed(1)}% · faktiki ${(o * 100).toFixed(1)}%</title></circle>`; });
+    h += `<text x="${X(max / 2)}" y="${S - 4}" text-anchor="middle">orta proqnoz ehtimalı</text>`;
+    h += `<text transform="translate(9 ${Y(max / 2)}) rotate(-90)" text-anchor="middle">faktiki defolt dərəcəsi</text>`;
     svg.innerHTML = h;
     const host = $('#bandRows');
     D.holdout.bands.forEach(b => {
       const r = document.createElement('div'); r.className = 'band band--' + b.b.toLowerCase();
       r.innerHTML = `<div class="band__name">${b.b}<small>${b.rule}</small></div>
         <div class="band__bars">
-          <div class="band__l"><span>volume</span><div class="t"><i data-s="${(b.share / 65).toFixed(3)}"></i></div><b>${b.share.toFixed(1)}%</b></div>
-          <div class="band__l"><span>default</span><div class="t"><i data-s="${(b.dr / 33).toFixed(3)}"></i></div><b>${b.dr}%</b></div>
+          <div class="band__l"><span>həcm</span><div class="t"><i data-s="${(b.share / 65).toFixed(3)}"></i></div><b>${b.share.toFixed(1)}%</b></div>
+          <div class="band__l"><span>defolt</span><div class="t"><i data-s="${(b.dr / 33).toFixed(3)}"></i></div><b>${b.dr.toFixed(b.dr < 10 ? 2 : 1)}%</b></div>
         </div>`;
       host.appendChild(r);
     });
@@ -175,14 +201,14 @@
     D.fairness.forEach(d => {
       const r = document.createElement('div'); r.className = 'fr';
       r.innerHTML = `<span>${d.pair}</span><div class="fr__pair">
-        <div class="fr__l"><span>${d.a}</span><div class="t"><i data-s="${(d.aHigh / 20).toFixed(3)}"></i></div><span><b>${d.aHigh}%</b> High · dr ${d.aDr}%</span></div>
-        <div class="fr__l b"><span>${d.b}</span><div class="t"><i data-s="${(d.bHigh / 20).toFixed(3)}"></i></div><span><b>${d.bHigh}%</b> High · dr ${d.bDr}%</span></div></div>`;
+        <div class="fr__l"><span>${d.a}</span><div class="t"><i data-s="${(d.aHigh / 20).toFixed(3)}"></i></div><span><b>${d.aHigh}%</b> High · defolt ${d.aDr.toFixed(1)}%</span></div>
+        <div class="fr__l b"><span>${d.b}</span><div class="t"><i data-s="${(d.bHigh / 20).toFixed(3)}"></i></div><span><b>${d.bHigh}%</b> High · defolt ${d.bDr.toFixed(1)}%</span></div></div>`;
       fh.appendChild(r);
     });
     // purely illustrative: shows the shape of a waterfall, not values from any applicant
     const wf = $('#wfRow'), segs = [['up', 18], ['up', 12], ['down', 9], ['up', 8], ['down', 6], ['up', 5], ['down', 4]];
     segs.forEach(([dir, w]) => { const s = document.createElement('i'); s.className = 'wf__seg ' + dir; s.style.width = w + '%'; s.style.marginTop = dir === 'up' ? '-14px' : '14px'; wf.appendChild(s); });
-    const lg = document.createElement('div'); lg.className = 'wf__legend'; lg.innerHTML = '<span>base value</span><span><span class="c-coral">■</span> raises risk · <span class="c-cyan">■</span> lowers risk</span><span>applicant score</span>';
+    const lg = document.createElement('div'); lg.className = 'wf__legend'; lg.innerHTML = '<span>baza dəyəri</span><span><span class="c-coral">■</span> riski artırır · <span class="c-cyan">■</span> riski azaldır</span><span>müraciətçi skoru</span>';
     wf.after(lg);
   })();
 
@@ -192,7 +218,7 @@
     if (i === 0 || i === N - 1) return;
     const a = document.createElement('a'); a.href = '#'; a.dataset.i = i;
     a.innerHTML = `<span>${String(i).padStart(2, '0')} · ${sec.dataset.title}</span><i></i>`;
-    a.setAttribute('aria-label', `Go to section ${i}: ${sec.dataset.title}`);
+    a.setAttribute('aria-label', `${i}-ci bölməyə keç: ${sec.dataset.title}`);
     a.addEventListener('click', e => { e.preventDefault(); goTo(i); });
     rail.appendChild(a);
   });
