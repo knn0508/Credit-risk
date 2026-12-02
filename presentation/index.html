@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Credit Risk Platform</title>
+<meta name="description" content="Scroll-driven presentation of the Intelligent Credit Risk Assessment Platform — a decision-support prototype built on the Home Credit Default Risk dataset.">
+<meta name="theme-color" content="#04060d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- Loader -->
+<div class="loader" id="loader" aria-hidden="true">
+  <div class="loader__inner">
+    <div class="loader__mark">CR<span>/</span>A</div>
+    <div class="loader__bar"><i id="loaderBar"></i></div>
+    <div class="loader__count mono"><span id="loaderCount">0</span>%</div>
+  </div>
+</div>
+
+<!-- Persistent 3D environment -->
+<canvas id="gl" aria-hidden="true"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+<div id="labels" class="labels" aria-hidden="true"></div>
+
+<!-- Chrome -->
+<header class="chrome">
+  <a class="brand" href="#top" aria-label="Back to top"><b>CR/A</b><span>Credit Risk Assessment</span></a>
+  <div class="chrome__status mono"><span class="dot"></span>Decision support · academic prototype</div>
+</header>
+<div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
+<nav class="rail" id="rail" aria-label="Sections"></nav>
+<div class="counter mono" aria-hidden="true"><span id="secNum">00</span><i></i><span>12</span></div>
+
+<main id="top">
+
+<!-- 00 · Title -->
+<section class="scene scene--hero" data-station="0" data-title="Intro">
+  <div class="stage">
+    <div class="hero">
+      <p class="kicker mono reveal-up">Home Credit Default Risk · XGBoost · SHAP</p>
+      <h1 class="hero__title split">Intelligent <em>Credit Risk</em> Assessment Platform</h1>
+      <p class="hero__lede reveal-up">A calibrated, explainable estimate of default probability — built to support a credit specialist, never to replace one.</p>
+      <div class="hero__stats reveal-up">
+        <div><b class="num" data-to="307511" data-fmt="int">0</b><span>training applications</span></div>
+        <div><b class="num" data-to="242" data-fmt="int">0</b><span>model features</span></div>
+        <div><b class="num" data-to="0.790" data-fmt="3">0</b><span>holdout ROC-AUC</span></div>
+      </div>
+    </div>
+    <div class="scrollcue mono"><span>Scroll</span><i></i></div>
+  </div>
+</section>
+
+<!-- 01 · Vision -->
+<section class="scene" data-station="1" data-title="Platform vision">
+  <div class="stage">
+    <div class="copy">
+      <p class="meta mono"><span>01</span>Architecture &amp; Business Scope<em>Member 1 · Solutions Architect &amp; Team Lead</em></p>
+      <h2 class="split">Platform vision &amp; <em>credit risk economics</em></h2>
+      <p class="lede">Credit scoring estimates the probability that an applicant will default. The two possible errors do not cost the same.</p>
+      <div class="cost">
+        <div class="cost__side cost__side--fn">
+          <span class="mono">False negative</span>
+          <b>Approve a defaulter</b>
+          <p>Direct credit loss on the outstanding amount.</p>
+        </div>
+        <div class="cost__beam"><i></i></div>
+        <div class="cost__side cost__side--fp">
+          <span class="mono">False positive</span>
+          <b>Reject a good borrower</b>
+          <p>Lost revenue and lost customer trust.</p>
+        </div>
+      </div>
+      <p class="note">The FN:FP cost ratio in the repository is a working assumption, not a measured business cost.</p>
+    </div>
+    <div class="viz viz--pipeline">
+      <p class="viz__label mono">Contract-driven pipeline</p>
+      <ol class="pipe">
+        <li><b>Raw multi-table ingestion</b><span>8 Kaggle CSVs · audit · <code>src/data</code></span></li>
+        <li><b>Feature engineering</b><span>23 <code>ft_</code> features · same code for train &amp; inference</span></li>
+        <li><b>Calibrated ML engine</b><span>XGBoost + Platt · versioned bundle</span></li>
+        <li><b>Explainable risk scoring</b><span>Low / Medium / High · SHAP factors</span></li>
+        <li><b>API &amp; specialist dashboard</b><span>FastAPI :8000 · Streamlit :8501</span></li>
+      </ol>
+      <p class="pill mono">Intelligent decision support — no automated approval or rejection</p>
+    </div>
+    <p class="src mono">Sources: README.md · docs/architecture/overview.md · docs/decisions/0004</p>
+  </div>
+</section>
+
+<!-- 02 · Data engineering -->
+<section class="scene" data-station="2" data-title="Relational data">
+  <div class="stage">
+    <div class="copy">
+      <p class="meta mono"><span>02</span>Data Engineering &amp; Aggregation<em>Member 2 · Data Engineer</em></p>
+      <h2 class="split">Multi-table <em>relational</em> data engineering</h2>
+      <p class="lede">One primary table, six auxiliary tables, all one-to-many. Every history table is aggregated to <code>SK_ID_CURR</code> <em>before</em> it touches the application row.</p>
+      <ul class="points">
+        <li>Row count and unique <code>SK_ID_CURR</code> checked before and after every join.</li>
+        <li>Only history known at application time is kept (<code>DAYS_* ≤ 0</code>, <code>MONTHS_BALANCE ≤ 0</code>).</li>
+        <li>Processed data is versioned (<code>schema.json</code>, <code>data_version</code>) and also loaded into a single DuckDB file queried with SQL views for train / holdout / fold lineage.</li>
+      </ul>
+    </div>
+    <div class="viz viz--tables">
+      <p class="viz__label mono">Raw rows per table · audited</p>
+      <div class="tablebars" id="tableBars"></div>
+      <p class="viz__foot mono">≈ 58.4 M raw rows → 307,511 application rows</p>
+    </div>
+    <p class="src mono">Sources: docs/data/quality-report.md · docs/data/db.md · src/data/aggregate.py</p>
+  </div>
+</section>
+
+<!-- 03 · PSI -->
+<section class="scene" data-station="3" data-title="Drift & PSI">
+  <div class="stage">
+    <div class="copy">
+      <p class="meta mono"><span>03</span>Data Integrity &amp; Drift<em>Member 2 · Data Engineer</em></p>
+      <h2 class="split">Schema validation &amp; <em>distribution shift</em></h2>
+      <p class="lede">Population Stability Index compares every train column with the (unlabelled) test file. Test data is used for this diagnostic only — never for model or threshold selection.</p>
+      <div class="stats3">
+        <div class="stat stat--coral"><b class="num" data-to="13" data-fmt="int">0</b><span>PSI ≥ 0.25</span></div>
+        <div class="stat stat--amber"><b class="num" data-to="2" data-fmt="int">0</b><span>0.10 – 0.25</span></div>
+        <div class="stat"><b class="num" data-to="214" data-fmt="int">0</b><span>stable &lt; 0.10</span></div>
+      </div>
+      <div class="coverage">
+        <p class="mono">bureau_balance coverage among applicants with bureau history</p>
+        <div class="coverage__row"><span>train</span><div class="coverage__track"><i data-w="35"></i></div><b>35%</b></div>
+        <div class="coverage__row"><span>test</span><div class="coverage__track"><i data-w="100"></i></div><b>100%</b></div>
+        <p class="note">The model would learn "no bureau_balance" as a signal that never appears at serving time → <b>9 derived columns pruned</b> (decision 0003).</p>
+      </div>
+    </div>
+    <div class="viz viz--psi">
+      <p class="viz__label mono">13 columns above PSI 0.25 · <span class="c-cyan">■</span> kept <span class="c-coral">■</span> pruned (bureau_balance)</p>
+      <div class="psi" id="psiChart"></div>
+      <p class="viz__foot mono">Versioned schema contract (<code>schema.json</code>) + single-application validation guard serving inputs.</p>
+    </div>
+    <p class="src mono">Sources: docs/data/drift-report.md · docs/decisions/0003-bureau-balance-coverage.md</p>
+  </div>
+</section>
+
+<!-- 04 · Imbalance -->
+<section class="scene" data-station="4" data-title="Class imbalance">
+  <div class="stage">
+    <div class="copy">
+      <p class="meta mono"><span>04</span>Exploratory Analysis<em>Member 3 · EDA &amp; Feature Engineer</em></p>
+      <h2 class="split">Target imbalance &amp; <em>exploratory insight</em></h2>
+      <p class="lede">Only 8.07% of applications default. A model that predicts "no default" for everyone scores ≈ 92% accuracy — and finds zero defaulters.</p>
+      <div class="dummy">
+        <div><span class="mono">Dummy accuracy</span><b>≈ 91.9%</b></div>
+        <div><span class="mono">Defaults detected</span><b class="c-coral">0</b></div>
+        <div><span class="mono">Dummy ROC-AUC</span><b>0.500</b></div>
+      </div>
+      <p class="note">Hence ROC-AUC, PR-AUC (baseline 0.081) and calibration — never raw accuracy.</p>
+    </div>
+    <div class="viz viz--imb">
+      <div class="donut">
+        <svg viewBox="0 0 200 200" aria-label="91.9 percent repaid, 8.1 percent default">
+          <circle cx="100" cy="100" r="78" class="donut__bg"/>
+          <circle cx="100" cy="100" r="78" class="donut__ok" id="donutOk"/>
+          <circle cx="100" cy="100" r="78" class="donut__bad" id="donutBad"/>
+        </svg>
+        <div class="donut__mid"><b class="num" data-to="8.07" data-fmt="2">0</b><span>% default</span></div>
+      </div>
+      <div class="agebars">
+        <p class="viz__label mono">Holdout default rate by age group</p>
+        <div id="ageBars" class="vbars"></div>
+      </div>
+    </div>
+    <p class="src mono">Sources: docs/data/quality-report.md · reports/fairness_summary_xgb-20261124-a9b6c81.md</p>
+  </div>
+</section>
+
+<!-- 05 · Features -->
+<section class="scene" data-station="5" data-title="Feature engineering">
+  <div class="stage">
+    <div class="copy">
+      <p class="meta mono"><span>05</span>Feature Engineering &amp; Leakage Safeguards<em>Member 3 · EDA &amp; Feature Engineer</em></p>
+      <h2 class="split">Domain features &amp; <em>leakage prevention</em></h2>
+      <p class="lede"><b class="num" data-to="23" data-fmt="int">0</b> engineered <code>ft_</code> features join the processed columns for a final model input of <b>242</b>.</p>
+      <ul class="points">
+        <li>External-source composites — <code>ft_ext_source_mean</code>, <code>_min</code>, <code>_prod</code>.</li>
+        <li>Payment burden — <code>ft_credit_term</code>, <code>ft_credit_goods_ratio</code>, debt/credit ratios.</li>
+        <li>Leakage checks: TARGET absent from the matrix · no post-application rows · <code>code_gender</code> excluded · no suspiciously dominant feature.</li>
+      </ul>
+    </div>
+    <div class="viz viz--uni">
+      <p class="viz__label mono">Univariate signal |AUC − 0.5| · <span class="c-cyan">■</span> engineered <span class="c-dim">■</span> raw</p>
+      <div id="uniBars" class="hbars"></div>
+      <p class="viz__foot mono">Signal indicator only — not model quality.</p>
+    </div>
+    <p class="src mono">Sources: docs/features/feature-catalogue.md · docs/features/eda-leakage-report.md</p>
+  </div>
+</section>
+
+<!-- 06 · Benchmark -->
+<section class="scene" data-station="6" data-title="Benchmarking">
+  <div class="stage">
+    <div class="copy">
+      <p class="meta mono"><span>06</span>Model Selection<em>Member 4 · Machine Learning Modeler</em></p>
+      <h2 class="split">Linear vs. <em>tree ensembles</em></h2>
+      <p class="lede">Every candidate ran on the same split, the same five stratified folds and the same feature set.</p>
+      <ul class="points">
+        <li><b>Logistic regression</b> — interpretable industry baseline (with winsorizer).</li>
+        <li><b>Random forest</b> — bagging reduces variance across random subsets.</li>
+        <li><b>Gradient boosting</b> — each new tree fits the errors of the ensemble so far.</li>
+      </ul>
+      <p class="note">LightGBM vs XGBoost differs within fold std (~0.001). XGBoost was chosen on its tuned score and GPU speed.</p>
+    </div>
+    <div class="viz viz--bench">
+      <p class="viz__label mono">5-fold OOF ROC-AUC · train part (246,008 rows)</p>
+      <div id="benchBars" class="hbars hbars--bench"></div>
+    </div>
+    <p class="src mono">Source: docs/agent-handoffs/04-to-05-xgb-bundle.md</p>
+  </div>
+</section>
+
+<!-- 07 · XGBoost -->
+<section class="scene" data-station="7" data-title="XGBoost">
+  <div class="stage">
+    <div class="copy">
+      <p class="meta mono"><span>07</span>Hyperparameter Optimisation<em>Member 4 · Machine Learning Modeler</em></p>
+      <h2 class="split">Gradient boosting, <em>tuned</em></h2>
+      <p class="lede">Native missing-value paths, sparsity handling and an L2-regularised objective suit a wide, gap-filled tabular dataset.</p>
+      <ul class="points">
+        <li>Random search, 10 trials, seed 42, train-part CV only.</li>
+        <li><code>device: auto</code> — CUDA when available, CPU fallback; CPU and GPU predictions agree to ~1e-8.</li>
+        <li>Imbalance weighting (<code>scale_pos_weight=11.4</code>) tested: no gain.</li>
+      </ul>
+    </div>
+    <div class="viz viz--hyper">
+      <p class="viz__label mono">Selected configuration · configs/training.yaml</p>
+      <dl class="hyper" id="hyperGrid"></dl>
+      <div class="boost">
+        <p class="mono">Sequential trees · each corrects the previous residual <span class="tag tag--illu">schematic</span></p>
+        <div class="boost__row" id="boostRow"></div>
+      </div>
+    </div>
+    <p class="src mono">Sources: docs/agent-handoffs/04-to-05-xgb-bundle.md · README.md</p>
+  </div>
+</section>
+
+<!-- 08 · Evaluation -->
+<section class="scene" data-station="8" data-title="Evaluation">
+  <div class="stage stage--wide">
+    <div class="copy">
+      <p class="meta mono"><span>08</span>Validation &amp; Calibration<em>Member 5 · Validation &amp; Explainability</em></p>
+      <h2 class="split">Evaluation &amp; <em>probability calibration</em></h2>
+      <div class="split-proto">
+        <div><b class="num" data-to="246008" data-fmt="int">0</b><span>train · 5-fold OOF</span></div>
+        <div><b class="num" data-to="61503" data-fmt="int">0</b><span>holdout · used once</span></div>
+      </div>
+      <div class="metrics">
+        <div><span class="mono">ROC-AUC</span><b class="num" data-to="0.790" data-fmt="3">0</b><em>CI 0.783–0.797</em></div>
+        <div><span class="mono">PR-AUC</span><b class="num" data-to="0.290" data-fmt="3">0</b><em>3.6× baseline 0.081</em></div>
+        <div><span class="mono">Brier</span><b class="num" data-to="0.0655" data-fmt="4">0</b><em>after Platt</em></div>
+        <div><span class="mono">ECE</span><b class="num" data-to="0.0021" data-fmt="4">0</b><em>after Platt</em></div>
+      </div>
+    </div>
+    <div class="viz viz--eval">
+      <div class="rel">
+        <p class="viz__label mono">Reliability · holdout, 10 equal-count bins</p>
+        <svg id="relChart" viewBox="0 0 300 300" aria-label="Calibration reliability diagram"></svg>
+      </div>
+      <div class="bands">
+        <p class="viz__label mono">Risk bands · holdout <span class="tag">provisional thresholds</span></p>
+        <div id="bandRows"></div>
+        <p class="viz__foot mono">High = positive: precision 0.308 · recall 0.377. Thresholds chosen on OOF; no business approval.</p>
+      </div>
+    </div>
+    <p class="src mono">Source: reports/holdout_xgb-20261124-a9b6c81.json · reports/model_card_xgb-20261124-a9b6c81.md</p>
+  </div>
+</section>
+
+<!-- 09 · SHAP & fairness -->
+<section class="scene" data-station="9" data-title="SHAP & fairness">
+  <div class="stage stage--wide">
+    <div class="copy">
+      <p class="meta mono"><span>09</span>Explainability &amp; Responsible AI<em>Member 5 · Validation &amp; Explainability</em></p>
+      <h2 class="split">SHAP &amp; the <em>fairness audit</em></h2>
+      <p class="lede">TreeSHAP attributes each prediction to its features. It explains model behaviour — <b>not</b> cause and effect.</p>
+      <div class="fair" id="fairRows"></div>
+      <p class="note"><code>code_gender</code> is excluded from training, yet proxies still carry it. Removing age features does not shrink the age gap (AUC −0.0018). Fairness is <b>not</b> proven — Medium/High cases need human review.</p>
+    </div>
+    <div class="viz viz--shap">
+      <p class="viz__label mono">Global · mean |SHAP| (log-odds), holdout</p>
+      <div id="shapBars" class="hbars hbars--shap"></div>
+      <div class="wf">
+        <p class="viz__label mono">Local explanation <span class="tag tag--illu">illustrative layout · not a real applicant</span></p>
+        <div class="wf__row" id="wfRow"></div>
+      </div>
+    </div>
+    <p class="src mono">Sources: reports/holdout_xgb-20261124-a9b6c81.json · reports/fairness_summary_xgb-20261124-a9b6c81.md · reports/fairness_age_ablation.md</p>
+  </div>
+</section>
+
+<!-- 10 · API -->
+<section class="scene" data-station="10" data-title="FastAPI service">
+  <div class="stage">
+    <div class="copy">
+      <p class="meta mono"><span>10</span>Software Architecture &amp; Serving<em>Member 6 · Backend &amp; MLOps Engineer</em></p>
+      <h2 class="split">Production-style <em>FastAPI</em> service</h2>
+      <p class="lede">A containerised scoring API on port 8000 that only loads a validated bundle with a risk policy.</p>
+      <ul class="points">
+        <li>Pydantic schema → <b>422</b> on invalid payloads; <b>503</b> without an approved bundle.</li>
+        <li>Derived <code>ft_*</code> features computed server-side with the training code.</li>
+        <li>Logs hold only prediction_id, model version, band and latency — no applicant inputs.</li>
+      </ul>
+      <div class="tests"><b class="num" data-to="139" data-fmt="int">0</b><span>automated tests passing at the last recorded run — unit, contract, validation, integration, smoke</span></div>
+    </div>
+    <div class="viz viz--api">
+      <p class="viz__label mono">POST /explain · request path</p>
+      <ol class="seq" id="seq">
+        <li><i>01</i><b>Client</b><span>JSON applicant payload</span></li>
+        <li><i>02</i><b>Pydantic validation</b><span>types, ranges · 422 on failure</span></li>
+        <li><i>03</i><b>Feature code</b><span>same <code>src/features</code> as training</span></li>
+        <li><i>04</i><b>Calibrated bundle</b><span>XGBoost → Platt → risk policy</span></li>
+        <li><i>05</i><b>Response</b><span>probability · band · prediction_id · SHAP factors · disclaimer</span></li>
+      </ol>
+      <div class="endpoints mono">
+        <span>GET /health</span><span>GET /model-info</span><span>POST /predict</span><span>POST /explain</span><span>POST /predict/batch</span>
+      </div>
+    </div>
+    <p class="src mono">Sources: README.md · docs/contracts/prediction-api.md · api/main.py</p>
+  </div>
+</section>
+
+<!-- 11 · UI -->
+<section class="scene" data-station="11" data-title="Specialist UI">
+  <div class="stage">
+    <div class="copy">
+      <p class="meta mono"><span>11</span>Interface &amp; Workflow<em>Member 6 · Backend &amp; MLOps Engineer</em></p>
+      <h2 class="split">Underwriter <em>decision-support</em> UI</h2>
+      <p class="lede">A four-page Streamlit app on port 8501 that talks to the API — every view carries the decision-support disclaimer.</p>
+      <ul class="points">
+        <li><code>docker compose</code> brings up API :8000 and UI :8501.</li>
+        <li>Python 3.13-slim image, pinned CPU dependencies, non-root user, healthcheck.</li>
+        <li>Model bundle mounted read-only — never baked into the image.</li>
+      </ul>
+    </div>
+    <div class="viz viz--ui">
+      <p class="viz__label mono">Streamlit pages <span class="tag tag--illu">schematic · not screenshots</span></p>
+      <div class="screens">
+        <article class="screen"><i>01</i><b>Overview</b><p>Model version, validation status, feature count, metrics table.</p></article>
+        <article class="screen"><i>02</i><b>Single Applicant</b><p>Form input → probability and Low / Medium / High band.</p></article>
+        <article class="screen"><i>03</i><b>Risk Explanation</b><p>SHAP factors pushing the score up or down.</p></article>
+        <article class="screen"><i>04</i><b>Batch / Portfolio</b><p>CSV upload, row-level errors, band distribution.</p></article>
+      </div>
+    </div>
+    <p class="src mono">Sources: app/streamlit_app.py · deployment/README.md · deployment/Dockerfile</p>
+  </div>
+</section>
+
+<!-- 12 · Governance -->
+<section class="scene" data-station="12" data-title="Governance">
+  <div class="stage stage--wide">
+    <div class="copy copy--center">
+      <p class="meta mono"><span>12</span>Governance &amp; Outlook<em>Member 1 · Solutions Architect &amp; Team Lead</em></p>
+      <h2 class="split">Limits, governance &amp; <em>what comes next</em></h2>
+    </div>
+    <div class="matrix">
+      <div class="matrix__col">
+        <p class="mono c-cyan">Capabilities</p>
+        <ul>
+          <li>Calibrated default probability, 0.790 holdout ROC-AUC</li>
+          <li>Low / Medium / High banding with SHAP factors</li>
+          <li>Leakage-checked, versioned, reproducible pipeline</li>
+          <li>API + UI + Docker, 139 tests</li>
+        </ul>
+      </div>
+      <div class="matrix__col">
+        <p class="mono c-coral">Known constraints</p>
+        <ul>
+          <li>No timestamps → no out-of-time backtest</li>
+          <li>FN:FP cost ratio and band thresholds are hypotheses awaiting credit-committee sign-off</li>
+          <li>Age, gender-proxy and region gaps documented, not resolved</li>
+          <li>Kaggle data licence must be checked before any real use</li>
+        </ul>
+      </div>
+      <div class="matrix__col">
+        <p class="mono c-amber">Roadmap</p>
+        <ul>
+          <li>Larger Optuna studies (first 50-trial run: +0.001 AUC, below the bar)</li>
+          <li>Ensembles — bundle contract already allows average / weighted / stack</li>
+          <li>Windowed aggregates over 3 / 6 / 12 / 24 months</li>
+          <li>Legal review before any real use: EU AI Act high-risk, GDPR Art. 22, DPIA</li>
+        </ul>
+      </div>
+    </div>
+    <p class="src mono">Sources: README.md · docs/decisions/0004, 0006 · docs/features/new-aggregate-features-spec.md · docs/improvement-log.md</p>
+  </div>
+</section>
+
+<!-- Close -->
+<section class="scene scene--end" data-station="13" data-title="Close">
+  <div class="stage">
+    <div class="end">
+      <p class="kicker mono reveal-up">Human in the loop</p>
+      <h2 class="end__title split">The model <em>informs.</em> People <em>decide.</em></h2>
+      <p class="end__lede reveal-up">A demo and academic prototype. Not an automated credit approval system and not a production lending solution.</p>
+      <a class="end__link mono reveal-up" href="https://github.com/knn0508/Credit-risk" target="_blank" rel="noopener">github.com/knn0508/Credit-risk ↗</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<noscript><p class="noscript">This presentation needs JavaScript for its 3D scenes; all content is still readable above.</p></noscript>
+
+<script src="vendor/three.min.js"></script>
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
