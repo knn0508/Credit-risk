@@ -82,14 +82,21 @@ def version_report(req: Path | None, bundle_meta: dict, ref_env: dict | None) ->
     return issues
 
 
-def score_rows(bundle_dir: Path, n: int, keep_device: bool):
+def score_rows(bundle_dir: Path, n: int, device: str = "cpu"):
     from api import service
     from api.bundle import load_bundle
     from api import ensemble as ens_mod
-    if keep_device:  # referans GPU-trained model üçün: force_cpu söndürülür (yalnız make-reference, training mühitində)
-        ens_mod.force_cpu = lambda est: est
+    if device != "cpu":  # yalnız make-reference (training mühiti): as_trained = pickle-dakı device; cuda = GPU-ya məcbur
+        def _set(est):
+            if hasattr(est, "named_steps"):
+                for s in est.named_steps.values():
+                    _set(s)
+            elif device == "cuda" and hasattr(est, "get_xgb_params"):
+                est.set_params(device="cuda")
+            return est
+        ens_mod.force_cpu = _set
         import api.bundle as ab
-        ab.force_cpu = lambda est: est
+        ab.force_cpu = _set
     b = load_bundle(bundle_dir, allow_dev=True)
     bg = pd.read_parquet(bundle_dir / "background.parquet").head(n)
     rows = [{k: (None if pd.isna(v) else v) for k, v in r.items()} for r in bg.to_dict("records")]
@@ -99,14 +106,23 @@ def score_rows(bundle_dir: Path, n: int, keep_device: bool):
     return b, p_raw, p_final
 
 
+def xgb_devices(model) -> list[str]:
+    out = []
+    for est in ([c.model for c in model.components] if hasattr(model, "components") else [model]):
+        steps = est.named_steps.values() if hasattr(est, "named_steps") else [est]
+        out += [s.get_xgb_params().get("device") or "cpu" for s in steps if hasattr(s, "get_xgb_params")]
+    return out
+
+
 def cmd_make(a) -> int:
     d = Path(a.bundle)
-    b, p_raw, p_final = score_rows(d, a.n, a.keep_device)
+    dev = "as_trained" if a.keep_device and a.device == "cpu" else a.device
+    b, p_raw, p_final = score_rows(d, a.n, dev)
     ref = {"model_version": b.metadata["model_version"], "n": len(p_raw), "background_head": len(p_raw),
-           "device_used_for_reference": "as_trained" if a.keep_device else "cpu",
+           "device_used_for_reference": dev, "xgb_devices": xgb_devices(b.model),
            "env": env_versions(), "p_raw": p_raw.tolist(), "p_final": p_final.tolist()}
     Path(a.out).write_text(json.dumps(ref))
-    print(f"referans yazıldı: {a.out} (n={len(p_raw)}, device={ref['device_used_for_reference']})")
+    print(f"referans yazıldı: {a.out} (n={len(p_raw)}, device={dev}, xgb={ref['xgb_devices']})")
     return 0
 
 
@@ -116,7 +132,7 @@ def cmd_check(a) -> int:
     meta = json.loads((d / "metadata.json").read_text())
     print("env:", json.dumps(env_versions()))
     try:
-        b, p_raw, p_final = score_rows(d, ref["n"], False)
+        b, p_raw, p_final = score_rows(d, ref["n"], "cpu")
     except Exception as e:  # noqa: BLE001 — versiya uyğunsuzluğu da daxil olmaqla HƏR yükləmə xətası BLOCKER-dir
         print(f"BLOCKER: bundle bu mühitdə yüklənmədi/skorlanmadı: {type(e).__name__}: {e}")
         for i in version_report(Path(a.requirements) if a.requirements else None, meta, ref.get("env")):
@@ -147,7 +163,9 @@ def main(argv=None) -> int:
     m.add_argument("--bundle", required=True)
     m.add_argument("--out", required=True)
     m.add_argument("--n", type=int, default=200)
-    m.add_argument("--keep-device", action="store_true", help="modeli öyrədildiyi device-da (GPU) proqnozlaşdır")
+    m.add_argument("--keep-device", action="store_true", help="= --device as_trained (pickle-dakı device)")
+    m.add_argument("--device", choices=["cpu", "as_trained", "cuda"], default="cpu",
+                   help="cuda: xgboost-u GPU-da proqnozlaşdır (pickle device=cpu olsa da); gpu.lock altında işlət")
     c = sp.add_parser("check")
     c.add_argument("--bundle", required=True)
     c.add_argument("--ref", required=True)
