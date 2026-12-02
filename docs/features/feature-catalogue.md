@@ -47,3 +47,6 @@ Payların özü (refused_mean, is_late_mean, dpd_share_*) 02-nin aqreqatlarında
 2. `src/features/` sklearn transformer (BaseEstimator+TransformerMixin, stabil sütun sırası, fit train fold-da).
 3. `configs/feature_display_names.yaml` — YAZILDI (01 təsdiqi ilə); aqreqat adları 02 schema.json-dan sonra əlavə olunacaq.
 4. Testlər: fit/transform, null davranışı, sütun sırası, TARGET yoxluğu.
+
+## E. Namizəd qruplar (improvement run, defolt OFF, "unmeasured")
+`src/features/candidate_features.py` `FEATURE_GROUPS`: ext_weighted (3), ext_x_age (2), ext_x_tenure (2), ext_x_annuity (3), extra_ratios (6). Detallar, proksi riski və ablation: docs/agent-handoffs/03-to-04-ablation-plan.md. Çıxarma qrupları: docs/features/selection-analysis.md. Yeni aqreqat spec-i: docs/features/new-aggregate-features-spec.md.

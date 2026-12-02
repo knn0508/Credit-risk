@@ -1,0 +1,8 @@
+# PROPOSAL (Agent 04, Phase A4). training.yaml-a TOXUNULMAYIB; Agent 01 inteqrasiya edir.
+# Mənbə: Optuna study xgb-a4-sanity-v1 (50 trial, trial48), seed 42, cuda. Nəticə: ΔAUC +0.0010 / ΔPR +0.0015 (4 seed, orta) —
+# +0.001 həddinə SINIRDA, PR həddindən (+0.003) aşağı → qəbul DEYİL, B2 (100-200 trial, donmuş feature set) üçün başlanğıc.
+# n_estimators = ort.(early-stop best_iter) * 1.1; sabit n_estimators ilə (early stopping yoxdur) ölçülüb.
+model_params:
+  xgb: {max_depth: 5, learning_rate: 0.0225, n_estimators: 1767, min_child_weight: 98.77, colsample_bytree: 0.722,
+        subsample: 0.8007, gamma: 2.838, reg_lambda: 6.028, reg_alpha: 0.00412, max_bin: 256}
+# Qeyd: benchmark.make default subsample=0.8 — bu params ilə eynidir.

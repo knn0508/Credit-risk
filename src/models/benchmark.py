@@ -11,7 +11,7 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OrdinalEncoder
 
-from . import bundle, cv, protocol
+from . import bundle, cv, data_source, protocol
 from .train_baseline import excluded_drift_features, load_xy
 
 
@@ -67,7 +67,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--models", nargs="+", default=["lgbm", "xgb", "catboost", "rf"])
     ap.add_argument("--config", default=protocol.DEFAULT_CONFIG)
-    ap.add_argument("--drop", nargs="*", default=[], help="əlavə xaric ediləcək feature-lar (ablation, məs. yaş)")
+    data_source.add_data_args(ap)
     ap.add_argument("--tag", default="", help="algorithm adına əlavə (ayrıca model_version), məs. -noage")
     ap.add_argument("--save", action="store_true", help="hər model üçün bundle yaz")
     a = ap.parse_args()
@@ -75,14 +75,9 @@ def main():
     seed = cfg["random_seed"]
     device = resolve_device(cfg.get("device", "auto"))
     print("device:", device, flush=True)
-    X, y, ids = load_xy(cfg)
-    missing = [c for c in a.drop if c not in X.columns]
-    if missing:
-        raise SystemExit(f"drop sütunları yoxdur: {missing}")
-    X = X.drop(columns=a.drop)
-    split = protocol.make_split(ids, y, seed, cfg["holdout_size"])
-    tr = ids.isin(set(split["train_ids"])).to_numpy()
-    Xt, yt, it = X[tr].reset_index(drop=True), y[tr].reset_index(drop=True), ids[tr].reset_index(drop=True)
+    Xt, yt, it, _, split = data_source.load_train(cfg, a.source, a.include_prefixes, a.exclude_prefixes,
+                                                  a.feature_groups, a.drop)
+    print("source:", a.source, "features:", Xt.shape[1], flush=True)
     rows = []
     for name in a.models:
         t0 = time.time()

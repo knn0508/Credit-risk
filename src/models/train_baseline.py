@@ -20,7 +20,11 @@ def add_ft(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def load_xy(cfg: dict, use_ft: bool | None = None):
-    df = pd.read_parquet(cfg["train_data"])
+    return xy_from_df(pd.read_parquet(cfg["train_data"]), cfg, use_ft)
+
+
+def xy_from_df(df: pd.DataFrame, cfg: dict, use_ft: bool | None = None):
+    df = df.copy()
     df.columns = [c.lower() for c in df.columns]
     if cfg.get("use_ft") if use_ft is None else use_ft:
         df = add_ft(df)

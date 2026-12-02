@@ -8,7 +8,7 @@ Sistem qərar DƏSTƏYİDİR (avtomatik təsdiq/rədd yoxdur). Bundle: `artifact
 Qeyd: /explain xam modelin (kalibrasiyadan əvvəl) log-odds izahıdır; göstərilən ehtimal kalibrasiya olunmuşdur.
 
 ## Təmiz mühit (lokal)
-    python3.12 -m venv .venv && source .venv/bin/activate
+    python3.13 -m venv .venv && source .venv/bin/activate
     pip install -r requirements.txt          # və ya yalnız servis: deployment/requirements.txt
     BUNDLE_DIR=artifacts/models/<ver> ALLOW_DEV=1 uvicorn api.main:app --port 8000
     API_URL=http://localhost:8000 streamlit run app/streamlit_app.py     # ayrı terminal

@@ -1,0 +1,12 @@
+{
+  "model_version": "xgb-frozenv2-20261202-c0b4bb4",
+  "frozen_at": "2026-12-02, before opening the holdout (decisions/0005, D2 approved by user via Agent 01)",
+  "primary_thresholds": {"low_max": 0.02655402578536204, "medium_max": 0.19446223450040345,
+                         "source": "reports/oof_xgb-frozenv2-20261202-c0b4bb4.json proposal (Agent 01 decision)"},
+  "secondary_thresholds": {"low_max": 0.027420832207915028, "medium_max": 0.191470512824765,
+                           "source": "previous baseline xgb-20261125-e5bb45f, reported alongside only"},
+  "calibrator": {"method": "platt", "file": "calibrator.joblib",
+                 "sha256": "e28c19006b6bc7af72dd30721e14c5e2eac12a37bb036abdb71c1f59161fff94"},
+  "model_sha256": "dabb79e13dbedd0a09337411e0a5ceba52a7867280482adb83ebb5b27d9d0a6b",
+  "rule": "Nothing (thresholds, calibration, model, features) may be changed based on holdout results."
+}

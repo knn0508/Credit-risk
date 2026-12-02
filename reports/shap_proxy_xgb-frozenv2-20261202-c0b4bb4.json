@@ -1,0 +1,754 @@
+{
+  "model_version": "xgb-frozenv2-20261202-c0b4bb4",
+  "data": "role='train' rows only (holdout not opened)",
+  "n_train": 246008,
+  "shap_additivity_max_abs_err": 2.193450927734375e-05,
+  "shap_vs_ShapExplainer_max_abs_diff_20rows": 0.0,
+  "shap": {
+    "n_rows": 5000,
+    "seed": 42,
+    "space": "log_odds_raw",
+    "base_value": -2.4340317249298096,
+    "top30": [
+      {
+        "rank": 1,
+        "feature": "ft_ext_source_mean",
+        "display_name": "Mean external score",
+        "mean_abs_shap": 0.27757322788238525,
+        "group": "ft_"
+      },
+      {
+        "rank": 2,
+        "feature": "ext_source_1",
+        "display_name": "External score 1",
+        "mean_abs_shap": 0.11111125349998474,
+        "group": "v1"
+      },
+      {
+        "rank": 3,
+        "feature": "ft_credit_term",
+        "display_name": "Estimated loan term (months)",
+        "mean_abs_shap": 0.10818444937467575,
+        "group": "ft_"
+      },
+      {
+        "rank": 4,
+        "feature": "ft_credit_goods_ratio",
+        "display_name": "Credit-to-goods-price ratio",
+        "mean_abs_shap": 0.09814826399087906,
+        "group": "ft_"
+      },
+      {
+        "rank": 5,
+        "feature": "amt_annuity",
+        "display_name": "Loan annuity",
+        "mean_abs_shap": 0.0947532206773758,
+        "group": "v1"
+      },
+      {
+        "rank": 6,
+        "feature": "ext_source_3",
+        "display_name": "External score 3",
+        "mean_abs_shap": 0.08468713611364365,
+        "group": "v1"
+      },
+      {
+        "rank": 7,
+        "feature": "name_education_type",
+        "display_name": "Education level",
+        "mean_abs_shap": 0.08235829323530197,
+        "group": "v1"
+      },
+      {
+        "rank": 8,
+        "feature": "ext_source_2",
+        "display_name": "External score 2",
+        "mean_abs_shap": 0.08158714324235916,
+        "group": "v1"
+      },
+      {
+        "rank": 9,
+        "feature": "ft_ext_source_min",
+        "display_name": "Minimum external score",
+        "mean_abs_shap": 0.06755010783672333,
+        "group": "ft_"
+      },
+      {
+        "rank": 10,
+        "feature": "ft_ext_source_prod",
+        "display_name": "Product of external scores",
+        "mean_abs_shap": 0.06532304733991623,
+        "group": "ft_"
+      },
+      {
+        "rank": 11,
+        "feature": "bureauac_active_util",
+        "display_name": "bureauac_active_util",
+        "mean_abs_shap": 0.06206927448511124,
+        "group": "bureauac_"
+      },
+      {
+        "rank": 12,
+        "feature": "own_car_age",
+        "display_name": "Car age",
+        "mean_abs_shap": 0.05925771966576576,
+        "group": "v1"
+      },
+      {
+        "rank": 13,
+        "feature": "installments_payments_amt_payment_sum",
+        "display_name": "Installments: total amount paid",
+        "mean_abs_shap": 0.054714735597372055,
+        "group": "v1"
+      },
+      {
+        "rank": 14,
+        "feature": "occupation_type",
+        "display_name": "Occupation",
+        "mean_abs_shap": 0.05320950970053673,
+        "group": "v1"
+      },
+      {
+        "rank": 15,
+        "feature": "pos_cash_balance_cnt_instalment_future_mean",
+        "display_name": "POS/cash: average remaining installments",
+        "mean_abs_shap": 0.051513928920030594,
+        "group": "v1"
+      },
+      {
+        "rank": 16,
+        "feature": "organization_type",
+        "display_name": "Employer organization type",
+        "mean_abs_shap": 0.04864887148141861,
+        "group": "v1"
+      },
+      {
+        "rank": 17,
+        "feature": "pos_cash_balance_cnt_instalment_max",
+        "display_name": "POS/cash: longest planned term (installments)",
+        "mean_abs_shap": 0.04829154163599014,
+        "group": "v1"
+      },
+      {
+        "rank": 18,
+        "feature": "installments_payments_is_late_mean",
+        "display_name": "Share of late installments",
+        "mean_abs_shap": 0.04646399989724159,
+        "group": "v1"
+      },
+      {
+        "rank": 19,
+        "feature": "ft_prev_credit_application_ratio",
+        "display_name": "Previous credit-to-requested amount ratio",
+        "mean_abs_shap": 0.04505452141165733,
+        "group": "ft_"
+      },
+      {
+        "rank": 20,
+        "feature": "ft_employed_years",
+        "display_name": "Employment length (years)",
+        "mean_abs_shap": 0.04435298591852188,
+        "group": "ft_"
+      },
+      {
+        "rank": 21,
+        "feature": "name_family_status",
+        "display_name": "Family status",
+        "mean_abs_shap": 0.04250798001885414,
+        "group": "v1"
+      },
+      {
+        "rank": 22,
+        "feature": "amt_goods_price",
+        "display_name": "Goods price",
+        "mean_abs_shap": 0.04060440883040428,
+        "group": "v1"
+      },
+      {
+        "rank": 23,
+        "feature": "bureauac_active_credit_sum",
+        "display_name": "bureauac_active_credit_sum",
+        "mean_abs_shap": 0.04028463736176491,
+        "group": "bureauac_"
+      },
+      {
+        "rank": 24,
+        "feature": "bureau_days_credit_enddate_max",
+        "display_name": "Bureau: latest planned credit end (days)",
+        "mean_abs_shap": 0.03870838135480881,
+        "group": "v1"
+      },
+      {
+        "rank": 25,
+        "feature": "ft_annuity_income_ratio",
+        "display_name": "Annuity-to-income ratio",
+        "mean_abs_shap": 0.037258636206388474,
+        "group": "ft_"
+      },
+      {
+        "rank": 26,
+        "feature": "ft_bureau_debt_credit_ratio",
+        "display_name": "Bureau debt-to-credit ratio",
+        "mean_abs_shap": 0.03723832219839096,
+        "group": "ft_"
+      },
+      {
+        "rank": 27,
+        "feature": "ft_age_years",
+        "display_name": "Age (years)",
+        "mean_abs_shap": 0.036950599402189255,
+        "group": "ft_"
+      },
+      {
+        "rank": 28,
+        "feature": "days_birth",
+        "display_name": "Age (days)",
+        "mean_abs_shap": 0.03401787206530571,
+        "group": "v1"
+      },
+      {
+        "rank": 29,
+        "feature": "days_employed",
+        "display_name": "Employment length (days)",
+        "mean_abs_shap": 0.03347380831837654,
+        "group": "v1"
+      },
+      {
+        "rank": 30,
+        "feature": "region_population_relative",
+        "display_name": "Region population density",
+        "mean_abs_shap": 0.032203447073698044,
+        "group": "v1"
+      }
+    ],
+    "top1_share": 0.06778348237276077,
+    "groups": [
+      {
+        "group": "v1",
+        "n_features": 217,
+        "sum_mean_abs_shap": 2.300908088684082,
+        "share": 0.5618826150894165
+      },
+      {
+        "group": "ft_",
+        "n_features": 23,
+        "sum_mean_abs_shap": 0.9974384903907776,
+        "share": 0.2435748428106308
+      },
+      {
+        "group": "bureauac_",
+        "n_features": 23,
+        "sum_mean_abs_shap": 0.2742757201194763,
+        "share": 0.06697823107242584
+      },
+      {
+        "group": "w_",
+        "n_features": 57,
+        "sum_mean_abs_shap": 0.2710123062133789,
+        "share": 0.06618130207061768
+      },
+      {
+        "group": "prevst_",
+        "n_features": 25,
+        "sum_mean_abs_shap": 0.21363729238510132,
+        "share": 0.05217030644416809
+      },
+      {
+        "group": "trend_",
+        "n_features": 9,
+        "sum_mean_abs_shap": 0.037726081907749176,
+        "share": 0.00921272300183773
+      }
+    ],
+    "v2_top10": [
+      {
+        "feature": "bureauac_active_util",
+        "mean_abs_shap": 0.06206927448511124,
+        "rank": 11
+      },
+      {
+        "feature": "bureauac_active_credit_sum",
+        "mean_abs_shap": 0.04028463736176491,
+        "rank": 23
+      },
+      {
+        "feature": "bureauac_closed_days_since_last",
+        "mean_abs_shap": 0.0319107323884964,
+        "rank": 31
+      },
+      {
+        "feature": "prevst_approved_days_since_last",
+        "mean_abs_shap": 0.03118268959224224,
+        "rank": 33
+      },
+      {
+        "feature": "prevst_approved_cnt_payment_mean",
+        "mean_abs_shap": 0.027402618899941444,
+        "rank": 43
+      },
+      {
+        "feature": "w_pos_12m_cnt",
+        "mean_abs_shap": 0.025702862069010735,
+        "rank": 46
+      },
+      {
+        "feature": "bureauac_closed_credit_sum",
+        "mean_abs_shap": 0.02450038120150566,
+        "rank": 49
+      },
+      {
+        "feature": "bureauac_active_limit_sum",
+        "mean_abs_shap": 0.023231927305459976,
+        "rank": 52
+      },
+      {
+        "feature": "prevst_approved_annuity_mean",
+        "mean_abs_shap": 0.02186083048582077,
+        "rank": 57
+      },
+      {
+        "feature": "w_cc_6m_util_max",
+        "mean_abs_shap": 0.020571954548358917,
+        "rank": 61
+      }
+    ]
+  },
+  "coverage_train": {
+    "w_": 1.0,
+    "trend_": 0.5679571396052161,
+    "prevst_": 1.0,
+    "bureauac_": 1.0
+  },
+  "prevst_all_null_share_train": 0.0,
+  "proxy": {
+    "n_sample": 50000,
+    "spearman": {
+      "age_years": {
+        "v2_top10": [
+          {
+            "feature": "bureauac_closed_days_since_first",
+            "rho": 0.19941610787718006,
+            "n": 37594
+          },
+          {
+            "feature": "prevst_approved_amt_application_mean",
+            "rho": 0.18562471936647,
+            "n": 47060
+          },
+          {
+            "feature": "prevst_approved_amt_credit_mean",
+            "rho": 0.184668487168772,
+            "n": 47060
+          },
+          {
+            "feature": "prevst_approved_amt_application_max",
+            "rho": 0.1810316708133488,
+            "n": 47060
+          },
+          {
+            "feature": "prevst_approved_cnt_payment_mean",
+            "rho": 0.1713459834184709,
+            "n": 47060
+          },
+          {
+            "feature": "prevst_approved_amt_application_sum",
+            "rho": 0.1641615656095099,
+            "n": 47060
+          },
+          {
+            "feature": "prevst_approved_amt_credit_sum",
+            "rho": 0.16217085076122648,
+            "n": 47060
+          },
+          {
+            "feature": "prevst_refused_cnt_payment_mean",
+            "rho": 0.1476022654166428,
+            "n": 14788
+          },
+          {
+            "feature": "prevst_approved_annuity_mean",
+            "rho": 0.12920711239919214,
+            "n": 47060
+          },
+          {
+            "feature": "prevst_refused_amt_application_mean",
+            "rho": 0.12767961825933777,
+            "n": 16194
+          }
+        ],
+        "all_top10_excl_days_birth": [
+          {
+            "feature": "ft_age_years",
+            "rho": 0.9999999999999999,
+            "n": 50000
+          },
+          {
+            "feature": "ext_source_1",
+            "rho": 0.5996797155282277,
+            "n": 21848
+          },
+          {
+            "feature": "days_employed_is_anomalous",
+            "rho": 0.5989911937627409,
+            "n": 50000
+          },
+          {
+            "feature": "flag_emp_phone",
+            "rho": -0.598907998344757,
+            "n": 50000
+          },
+          {
+            "feature": "flag_document_6",
+            "rho": 0.3916829916821678,
+            "n": 50000
+          },
+          {
+            "feature": "cnt_children",
+            "rho": -0.36888712529303785,
+            "n": 50000
+          },
+          {
+            "feature": "ft_ext_source_prod",
+            "rho": 0.323009084825621,
+            "n": 49974
+          },
+          {
+            "feature": "ft_employed_years",
+            "rho": 0.3026423416772601,
+            "n": 40994
+          },
+          {
+            "feature": "days_employed",
+            "rho": -0.3026423416772601,
+            "n": 40994
+          },
+          {
+            "feature": "ft_ext_source_mean",
+            "rho": 0.29660366724873743,
+            "n": 49974
+          }
+        ]
+      },
+      "is_male": {
+        "v2_top10": [
+          {
+            "feature": "bureauac_active_credit_sum",
+            "rho": 0.11856941273908567,
+            "n": 35305
+          },
+          {
+            "feature": "bureauac_active_debt_sum",
+            "rho": 0.09052408673301186,
+            "n": 33569
+          },
+          {
+            "feature": "w_pos_6m_cnt",
+            "rho": -0.07689364490458685,
+            "n": 49999
+          },
+          {
+            "feature": "w_pos_3m_cnt",
+            "rho": -0.07468171302133596,
+            "n": 49999
+          },
+          {
+            "feature": "w_pos_12m_cnt",
+            "rho": -0.07327591360273938,
+            "n": 49999
+          },
+          {
+            "feature": "prevst_approved_cnt_payment_mean",
+            "rho": -0.06973019528256942,
+            "n": 47059
+          },
+          {
+            "feature": "prevst_refused_cnt_payment_mean",
+            "rho": -0.06537943201331213,
+            "n": 14787
+          },
+          {
+            "feature": "bureauac_closed_credit_sum",
+            "rho": 0.06394162367030161,
+            "n": 37593
+          },
+          {
+            "feature": "bureauac_closed_cnt",
+            "rho": -0.06086227542099389,
+            "n": 49999
+          },
+          {
+            "feature": "w_inst_6m_cnt",
+            "rho": -0.05980046203787411,
+            "n": 49999
+          }
+        ],
+        "all_top10_excl_days_birth": [
+          {
+            "feature": "ext_source_1",
+            "rho": -0.29583309204673314,
+            "n": 21847
+          },
+          {
+            "feature": "flag_document_8",
+            "rho": 0.24954262486985837,
+            "n": 49999
+          },
+          {
+            "feature": "amt_income_total",
+            "rho": 0.21744007704608914,
+            "n": 49999
+          },
+          {
+            "feature": "days_employed_is_anomalous",
+            "rho": -0.1553885175625004,
+            "n": 49999
+          },
+          {
+            "feature": "flag_emp_phone",
+            "rho": 0.15526270133387776,
+            "n": 49999
+          },
+          {
+            "feature": "bureau_amt_credit_sum_mean",
+            "rho": 0.15507861309443838,
+            "n": 42886
+          },
+          {
+            "feature": "ft_age_years",
+            "rho": -0.14321194779366506,
+            "n": 49999
+          },
+          {
+            "feature": "reg_city_not_work_city",
+            "rho": 0.13893385098017175,
+            "n": 49999
+          },
+          {
+            "feature": "live_city_not_work_city",
+            "rho": 0.13778391121797456,
+            "n": 49999
+          },
+          {
+            "feature": "bureau_amt_credit_sum_max",
+            "rho": 0.13689521189949927,
+            "n": 42886
+          }
+        ]
+      },
+      "region_rating_client": {
+        "v2_top10": [
+          {
+            "feature": "prevst_approved_annuity_mean",
+            "rho": -0.09692744577772859,
+            "n": 47060
+          },
+          {
+            "feature": "bureauac_closed_util",
+            "rho": 0.08011238756417413,
+            "n": 35290
+          },
+          {
+            "feature": "bureauac_closed_debt_sum",
+            "rho": 0.07778148999644648,
+            "n": 35622
+          },
+          {
+            "feature": "prevst_approved_amt_application_mean",
+            "rho": -0.06690541141009425,
+            "n": 47060
+          },
+          {
+            "feature": "prevst_refused_annuity_mean",
+            "rho": -0.0649694337731245,
+            "n": 14788
+          },
+          {
+            "feature": "prevst_approved_amt_credit_mean",
+            "rho": -0.06375980193927412,
+            "n": 47060
+          },
+          {
+            "feature": "bureauac_closed_days_since_last",
+            "rho": -0.05150702953745706,
+            "n": 37594
+          },
+          {
+            "feature": "prevst_approved_amt_application_max",
+            "rho": -0.050402993330777406,
+            "n": 47060
+          },
+          {
+            "feature": "w_pos_12m_cnt",
+            "rho": 0.049216449067092216,
+            "n": 50000
+          },
+          {
+            "feature": "bureauac_active_days_since_last",
+            "rho": -0.04471356204396006,
+            "n": 35306
+          }
+        ],
+        "all_top10_excl_days_birth": [
+          {
+            "feature": "region_rating_client",
+            "rho": 0.9999999999999999,
+            "n": 50000
+          },
+          {
+            "feature": "region_rating_client_w_city",
+            "rho": 0.9518482694714974,
+            "n": 50000
+          },
+          {
+            "feature": "region_population_relative",
+            "rho": -0.42018497444616376,
+            "n": 50000
+          },
+          {
+            "feature": "ext_source_2",
+            "rho": -0.3245230677953892,
+            "n": 49899
+          },
+          {
+            "feature": "hour_appr_process_start",
+            "rho": -0.278765457641865,
+            "n": 50000
+          },
+          {
+            "feature": "ft_ext_source_mean",
+            "rho": -0.22404039929945824,
+            "n": 49974
+          },
+          {
+            "feature": "elevators_avg",
+            "rho": -0.20622098834923924,
+            "n": 23395
+          },
+          {
+            "feature": "amt_income_total",
+            "rho": -0.2045578719683892,
+            "n": 50000
+          },
+          {
+            "feature": "floorsmin_avg",
+            "rho": -0.20031935966615036,
+            "n": 16135
+          },
+          {
+            "feature": "elevators_medi",
+            "rho": -0.1981381471917895,
+            "n": 23395
+          }
+        ]
+      }
+    },
+    "multivariate_3fold": {
+      "v2_only": {
+        "is_male_cv_auc": 0.6410072079713556,
+        "age_cv_r2": 0.17969718449380676
+      },
+      "non_v2_excl_days_birth": {
+        "is_male_cv_auc": 0.8970217475812049,
+        "age_cv_r2": 0.9999730731348428
+      }
+    }
+  },
+  "subgroups": {
+    "age_group": {
+      "disparity_new": {
+        "groups": 5,
+        "high_share_range": 0.1544918375032876,
+        "auc_range": 0.04683773453493478,
+        "max_abs_calib_gap": 0.0011626630235514746
+      },
+      "disparity_old": {
+        "groups": 5,
+        "high_share_range": 0.15122407569101887,
+        "auc_range": 0.04731554586476039,
+        "max_abs_calib_gap": 0.0006854075011031996
+      },
+      "max_abs_d_high_share": 0.002342824067693844,
+      "max_abs_d_calib_gap": 0.0008800997491949236
+    },
+    "code_gender": {
+      "disparity_new": {
+        "groups": 2,
+        "high_share_range": 0.043373566176201056,
+        "auc_range": 0.010341632695958669,
+        "max_abs_calib_gap": 0.008451571766331809
+      },
+      "disparity_old": {
+        "groups": 2,
+        "high_share_range": 0.04458392579528349,
+        "auc_range": 0.008455015931088106,
+        "max_abs_calib_gap": 0.00837083842847397
+      },
+      "max_abs_d_high_share": 0.0007964906858141663,
+      "max_abs_d_calib_gap": 0.008250838353264053
+    },
+    "region_rating_client": {
+      "disparity_new": {
+        "groups": 3,
+        "high_share_range": 0.12895210291574444,
+        "auc_range": 0.007197967355746626,
+        "max_abs_calib_gap": 0.0011111203285575078
+      },
+      "disparity_old": {
+        "groups": 3,
+        "high_share_range": 0.1300525014531628,
+        "auc_range": 0.0054014094187931905,
+        "max_abs_calib_gap": 0.0013279026453402176
+      },
+      "max_abs_d_high_share": 0.0010615711252653925,
+      "max_abs_d_calib_gap": 0.00021678231678270987
+    },
+    "name_education_type": {
+      "disparity_new": {
+        "groups": 4,
+        "high_share_range": 0.09816386914282697,
+        "auc_range": 0.026133103364980204,
+        "max_abs_calib_gap": 0.007897843137153693
+      },
+      "disparity_old": {
+        "groups": 4,
+        "high_share_range": 0.09254532242902958,
+        "auc_range": 0.02746839274485202,
+        "max_abs_calib_gap": 0.008075402855453773
+      },
+      "max_abs_d_high_share": 0.016129032258064516,
+      "max_abs_d_calib_gap": 0.0007841315041383773
+    },
+    "occupation_type": {
+      "disparity_new": {
+        "groups": 16,
+        "high_share_range": 0.24071864242865285,
+        "auc_range": 0.0908445782867261,
+        "max_abs_calib_gap": 0.025953142881839947
+      },
+      "disparity_old": {
+        "groups": 16,
+        "high_share_range": 0.24020382600910603,
+        "auc_range": 0.07846826201436963,
+        "max_abs_calib_gap": 0.02744530732703429
+      },
+      "max_abs_d_high_share": 0.011792452830188684,
+      "max_abs_d_calib_gap": 0.0014921644451943439
+    },
+    "name_family_status": {
+      "disparity_new": {
+        "groups": 5,
+        "high_share_range": 0.08612077245383706,
+        "auc_range": 0.03517236875959595,
+        "max_abs_calib_gap": 0.00284198268971389
+      },
+      "disparity_old": {
+        "groups": 5,
+        "high_share_range": 0.0898383048461979,
+        "auc_range": 0.03982063497637889,
+        "max_abs_calib_gap": 0.002632146033406224
+      },
+      "max_abs_d_high_share": 0.0024753156027393364,
+      "max_abs_d_calib_gap": 0.0011641608463769451
+    }
+  }
+}
