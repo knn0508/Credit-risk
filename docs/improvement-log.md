@@ -50,3 +50,8 @@ Protokol: seed 42, 80/20 split, 5-fold, device cuda (açıq). Qəbul: ΔROC-AUC 
 | B1-22 | 04 | drop_corr099_lowgain (207 feat) vs B1 | cuda | 0.7869 | 0.2770 | 0.0011 | rədd | 1 seed ortalama ΔAUC +0.0001, ΔPR +0.0001 (seed 42; re-measure hədlərinə (+0.0007/+0.002) çatmadı) |
 | B1-23 | 04 | drop_corr095_lowgain (180 feat) vs B1 | cuda | 0.7868 | 0.2767 | 0.0009 | rədd | 1 seed ortalama ΔAUC +0.0000, ΔPR -0.0002 (seed 42; re-measure hədlərinə (+0.0007/+0.002) çatmadı) |
 | B1-24 | 04 | add_w_trend (306 feat) vs B1 | cuda | 0.7885 | 0.2794 | 0.0012 | QƏBUL | 3 seed ortalama ΔAUC +0.0018, ΔPR +0.0027 |
+| B2-00 | 04 | Optuna xgb-b2-frozen-v2 (frozen 354 feat, DB, ES inner 10%, depth 4-8, enqueue A4 trial48): 100 hədəf, 4 h timeout ilə 96 trial (70 complete/26 pruned/0 fail) | cuda | 0.7902 (ES, trial41) | 0.2827 | 0.0007 | info | trial48 (enqueue) ES 0.7892; plato ~0.7901 |
+| B2-01 | 04 | control: frozen set + training.yaml params, 900 ağac, seeds 42/1/2/3 | cuda | 0.78944±0.00014 | 0.28055±0.00070 | - | reference | B2 müqayisə bazası |
+| B2-02 | 04 | trial41 sabit n_est=3178 (ES yox), 4 seed vs control | cuda | 0.79110±0.00021 | 0.28404±0.00026 | - | QƏBUL | ΔAUC +0.00166, ΔPR +0.00350 (hər iki meyar ödənir, seed std-dən çox böyük) |
+| B2-03 | 04 | trial80 sabit n_est=3454 (ES yox), 4 seed vs control | cuda | 0.79079±0.00009 | 0.28390±0.00037 | - | QƏBUL | ΔAUC +0.00135, ΔPR +0.00336 (hər iki meyar ödənir, seed std-dən çox böyük) |
+| B2-04 | 04 | trial85 sabit n_est=3172 (ES yox), 4 seed vs control | cuda | 0.79099±0.00010 | 0.28397±0.00050 | - | QƏBUL | ΔAUC +0.00154, ΔPR +0.00343 (hər iki meyar ödənir, seed std-dən çox böyük) |

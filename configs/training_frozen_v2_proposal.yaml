@@ -1,0 +1,12 @@
+# PROPOSAL (Agent 04, Phase B2). training.yaml-a TOXUNULMAYIB; Agent 01 inteqrasiya edir.
+# Donmuş feature set (user təsdiqi): B1 + 4 v2 qrupu, 354 feature; 0003/0007 xaricləri training.yaml excluded_drift_prefixes ilə.
+# Ən yaxşı: Optuna xgb-b2-frozen-v2 trial41, sabit n_estimators (ort. ES best_iter*1.1). 4 seed: ΔAUC +0.0017, ΔPR +0.0035 vs control.
+data_source: db
+include_prefixes: [w_, trend_, prevst_, bureauac_]
+feature_groups: []
+drop_features: []
+n_features: 354
+model_params:
+  xgb: {"max_depth": 6, "learning_rate": 0.010296, "min_child_weight": 9.549257, "colsample_bytree": 0.310653, "subsample": 0.852865, "gamma": 1.292839, "reg_lambda": 10.76271, "reg_alpha": 5.01631, "max_bin": 256, "n_estimators": 3178}
+# Alternativlər: trial85 (depth 6, 3172 ağac, ΔAUC +0.0016), trial80 (depth 4, 3454 ağac, ΔAUC +0.0014).
+# Qeyd: ~3200 ağac (baseline 900) → train/inference ~3.5x yavaş; bundle/serving v2 sütunlarını DB/processed_v2-dən almalıdır.
