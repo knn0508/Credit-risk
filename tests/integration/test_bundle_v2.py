@@ -37,14 +37,19 @@ def _rows(n=3):
             for r in bg.to_dict("records")]
 
 
-def test_not_approved_needs_dev():
-    with pytest.raises(BundleError, match="təsdiqsiz"):
-        load_bundle(V2)
+def test_status_gate():
+    """approved -> DEV-siz yüklənir; validated -> ALLOW_DEV tələb edir (2026-12-02-də approved edildi)."""
+    status = json.load(open(f"{V2}/metadata.json"))["validation_status"]
+    if status == "approved":
+        assert load_bundle(V2).metadata["validation_status"] == "approved"
+    else:
+        with pytest.raises(BundleError, match="təsdiqsiz"):
+            load_bundle(V2)
 
 
 def test_model_info(client):
     j = client.get("/model-info").json()
-    assert j["feature_count"] == 354 and j["dev_mode"] is True and j["ensemble"] is None
+    assert j["feature_count"] == 354 and j["ensemble"] is None
     assert sum(f.startswith(PREFIX) for f in j["feature_names"]) == 114
     assert j["metrics"]["roc_auc"] > 0.78
 
@@ -90,7 +95,12 @@ def bank_db(tmp_path, monkeypatch):
     spec.loader.exec_module(mod)
     out = tmp_path / "bank_v2.db"
     res = mod.migrate(BANK, out)
-    assert res["v2_columns_added"] > 0 and res["dataset_rows"] == res["matched"]
+    if res["v2_columns_added"]:  # miqrasiya olunmamış DB
+        assert res["dataset_rows"] == res["matched"]
+    else:  # bank.db artıq miqrasiya olunub (2026-12-02): v2 sütunları dataset müştərilərində dolu olmalıdır
+        con = sqlite3.connect(out)
+        assert con.execute("SELECT count(*) FROM customers WHERE w_inst_3m_cnt IS NOT NULL").fetchone()[0] == res["dataset_rows"]
+        con.close()
     monkeypatch.setattr(bank, "DATABASE_URL", None)
     monkeypatch.setattr(bank, "DB_PATH", out)
     return out
