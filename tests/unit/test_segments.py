@@ -142,6 +142,8 @@ def test_evaluate_k_and_describe_segments_with_proxy_flag():
     assert abs(sum(s["share"] for s in summary["segments"]) - 1.0) < 1e-3
     assert all(len(s["top_features"]) == 5 for s in summary["segments"])
     assert all("cluster" not in s["persona"].lower() for s in summary["segments"])
+    assert not any(fl["group"] == "unknown" for fl in summary["proxy_dominance_flags"])
+    assert len(summary["top_substantive_ratios"]) > 0
     # Regime 3 concentrates <30 / Region 3 -> at least one >2x proxy flag is surfaced
     assert isinstance(summary["proxy_dominance_flags"], list)
 

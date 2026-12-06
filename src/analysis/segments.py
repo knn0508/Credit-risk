@@ -640,6 +640,7 @@ def describe_segments_and_audit(
 
     segments: list[dict[str, Any]] = []
     proxy_flags: list[dict[str, Any]] = []
+    substantive_ratios: list[dict[str, Any]] = []
 
     for rank_idx, cid in enumerate(cluster_order, start=1):
         mask = raw_clusters == cid
@@ -692,21 +693,23 @@ def describe_segments_and_audit(
             ("code_gender", gender_mix),
         ):
             for grp, seg_sh in mix_dict.items():
+                if grp == "unknown":
+                    continue
                 pop_sh = pop_shares[attr_key].get(grp, 0.0)
-                if pop_sh > 0.0:
+                if pop_sh >= 0.005:
                     ratio = seg_sh / pop_sh
+                    entry = {
+                        "segment_id": f"S{rank_idx}",
+                        "persona": persona,
+                        "attribute": attr_key,
+                        "group": grp,
+                        "segment_share": round(float(seg_sh), 4),
+                        "population_share": round(float(pop_sh), 4),
+                        "ratio_vs_population": round(float(ratio), 2),
+                    }
+                    substantive_ratios.append(entry)
                     if ratio > proxy_ratio_threshold:
-                        proxy_flags.append(
-                            {
-                                "segment_id": f"S{rank_idx}",
-                                "persona": persona,
-                                "attribute": attr_key,
-                                "group": grp,
-                                "segment_share": round(float(seg_sh), 4),
-                                "population_share": round(float(pop_sh), 4),
-                                "ratio_vs_population": round(float(ratio), 2),
-                            }
-                        )
+                        proxy_flags.append(entry)
 
         segments.append(
             {
@@ -727,6 +730,10 @@ def describe_segments_and_audit(
             }
         )
 
+    top_ratios = sorted(
+        substantive_ratios, key=lambda r: (-r["ratio_vs_population"], r["segment_id"], r["attribute"], r["group"])
+    )[:5]
+
     return {
         "n_rows": n_total,
         "base_default_rate": round(float(y.mean()), 4),
@@ -740,6 +747,7 @@ def describe_segments_and_audit(
         },
         "segments": segments,
         "proxy_dominance_flags": proxy_flags,
+        "top_substantive_ratios": top_ratios,
         "proxy_ratio_threshold": proxy_ratio_threshold,
     }
 
@@ -1001,10 +1009,20 @@ def render_segments_markdown(payload: dict[str, Any]) -> str:
             "Do not use segment membership for credit eligibility, pricing, or automated decisions; fairness is not claimed."
         )
     else:
+        top_r = holdout.get("top_substantive_ratios") or []
+        peak_note = ""
+        if top_r:
+            best = top_r[0]
+            peak_note = (
+                f" Peak observed over-representation is `{best['ratio_vs_population']:.2f}x` "
+                f"(`{best['attribute']} = {best['group']}` at {best['segment_share']:.1%} in `{best['segment_id']}` "
+                f"vs {best['population_share']:.1%} in the holdout population)."
+            )
         lines.append(
-            "Plain audit finding: No segment-subgroup cell exceeded `2.0x` of its holdout population share across "
-            "`age_group`, `region_rating_client`, or `code_gender`. Demographic skew across segments still exists "
-            "(see tables above); statistical parity or fairness is not claimed."
+            "Plain audit finding: No substantive demographic subgroup (`pop_share >= 0.5%`, excluding missing/unknown) "
+            "exceeded `2.0x` of its holdout population share across `age_group`, `region_rating_client`, or "
+            f"`code_gender`.{peak_note} Moderate demographic skew across segments still exists (see tables above), "
+            "and statistical parity or fairness is not claimed."
         )
 
     lines.append("")
