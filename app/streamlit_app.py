@@ -12,6 +12,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
+from app.segments_view import render_portfolio_segments  # noqa: E402
 from src.evaluation.band_labels import BAND_LABELS, label as band_label  # noqa: E402
 
 API = os.environ.get("API_URL", "http://localhost:8000")
@@ -232,7 +233,17 @@ def batch():
                 st.warning(f"Xəta sətirləri: {bad[:20]}")
 
 
-PAGES = {"Overview": overview, "Single Applicant": single, "Risk Explanation": explanation, "Batch / Portfolio": batch}
+def portfolio_segments():
+    render_portfolio_segments(DISCLAIMER)
+
+
+PAGES = {
+    "Overview": overview,
+    "Single Applicant": single,
+    "Risk Explanation": explanation,
+    "Batch / Portfolio": batch,
+    "Portfolio Segments": portfolio_segments,
+}
 st.set_page_config(page_title="Credit Risk Decision Support", layout="wide")
 st.title("Credit Risk — Qərar Dəstəyi")
 st.info("Yalnız demo/prototip; real kredit qərarları üçün deyil. Qərar dəstəyidir: avtomatik təsdiq/rədd yoxdur.")  # hər səhifədə
