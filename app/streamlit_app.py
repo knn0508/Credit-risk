@@ -1,11 +1,18 @@
 """Streamlit UI — API-nin üstündə nazik təbəqə. Başlatma: API_URL=http://localhost:8000 streamlit run app/streamlit_app.py"""
 import json
 import os
+import sys
 
 import httpx
 import pandas as pd
 import streamlit as st
 import yaml
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)
+
+from src.evaluation.band_labels import BAND_LABELS, label as band_label  # noqa: E402
 
 API = os.environ.get("API_URL", "http://localhost:8000")
 DISCLAIMER = ("Qərar dəstəyidir; avtomatik təsdiq/rədd deyil. Yalnız demo/prototip; real kredit qərarları üçün deyil. SHAP model davranışını izah edir, səbəb-nəticə sübutu deyil.")
@@ -45,7 +52,6 @@ def overview():
         st.table(pd.DataFrame(info["metrics"].items(), columns=["metrik", "dəyər"]))
 
 
-ROOT = os.path.join(os.path.dirname(__file__), "..")
 CORE = ["ext_source_1", "ext_source_2", "ext_source_3", "amt_credit", "amt_annuity", "amt_goods_price",
         "amt_income_total", "days_birth", "days_employed", "name_education_type", "name_contract_type",
         "name_income_type", "own_car_age", "cnt_fam_members", "cnt_children"]  # SHAP top (validation report) əsaslı
@@ -110,10 +116,11 @@ def _load_sample(fields: list[str]) -> None:
 
 
 def _show_result(r: dict) -> None:
+    b = r["risk_band"]
     with st.container(border=True):
         c1, c2 = st.columns(2)
         c1.metric("Defolt ehtimalı", f"{r['prediction_probability']:.1%}")
-        c2.metric("Risk bandı", f"{COLORS.get(r['risk_band'], '')} {r['risk_band']}")
+        c2.metric("Risk bandı", f"{COLORS.get(b, '')} {band_label(b)} ({b})")
         st.caption(f"model={r['model_version']} · id={r['prediction_id']} · {r['timestamp']}")
     counts = [w for w in r["warnings"] if "çatışmayan" in w or "naməlum" in w or "törəmə" in w]
     for w in r["warnings"]:
@@ -121,7 +128,9 @@ def _show_result(r: dict) -> None:
             st.warning(w)
     if counts:
         st.caption(" · ".join(counts))
-    st.caption(r["disclaimer"])
+    st.caption(
+        f"{r['disclaimer']} ('{BAND_LABELS['Medium']}' insan baxışı tələb edir, avtomatik rədd deyil.)"
+    )
 
 
 def single():
@@ -205,12 +214,18 @@ def batch():
         if r:
             s = r["summary"]
             st.metric("Uğurlu / xəta", f"{s['ok']} / {s['failed']}")
-            ok = [{"index": x["index"], **{k: x["prediction"][k] for k in ("prediction_probability", "risk_band")}}
+            ok = [{"index": x["index"],
+                   "prediction_probability": x["prediction"]["prediction_probability"],
+                   "risk_band": x["prediction"]["risk_band"],
+                   "risk_label": band_label(x["prediction"]["risk_band"])}
                   for x in r["results"] if x["status"] == "ok"]
             if ok:
                 out = pd.DataFrame(ok)
-                st.bar_chart(out["risk_band"].value_counts())
+                st.bar_chart(out["risk_label"].value_counts())
                 st.dataframe(out, hide_index=True)
+                st.caption(
+                    f"{DISCLAIMER} ('{BAND_LABELS['Medium']}' insan baxışı üçündür, avtomatik rədd deyil.)"
+                )
                 st.download_button("CSV yüklə", out.to_csv(index=False), "scores.csv")
             bad = [(x["index"], x["error"]["code"]) for x in r["results"] if x["status"] == "error"]
             if bad:
