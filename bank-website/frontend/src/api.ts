@@ -1,10 +1,13 @@
 export type Factor = { feature_name: string; display_name: string; contribution: number };
+export type RiskBand = "Low" | "Medium" | "High";
 export type CreditResult = {
   customer: { first_name: string; last_name: string; amt_income_total: number; amt_credit: number; amt_annuity: number | null; name_contract_type: string };
   prediction_id: string;
   data_coverage: number;
   prediction_probability: number;
-  risk_band: "Low" | "Medium" | "High";
+  risk_band: RiskBand;
+  risk_band_label?: string;
+  band_labels?: Record<RiskBand, string>;
   explanation: { top_positive_factors: Factor[]; top_negative_factors: Factor[] } | null;
   disclaimer: string;
 };

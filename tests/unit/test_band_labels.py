@@ -35,15 +35,20 @@ def test_band_labels_immutable_and_strict():
 
 
 def test_single_source_of_truth_no_duplicate_literals():
-    """Display strings live only in src/evaluation/band_labels.py (not duplicated in app/ or src/)."""
+    """Display strings live only in src/evaluation/band_labels.py (not duplicated in app/, src/, api/, or frontend)."""
     defining = (ROOT / "src" / "evaluation" / "band_labels.py").resolve()
-    for folder in (ROOT / "src", ROOT / "app", ROOT / "api"):
-        for py in folder.rglob("*.py"):
-            if py.resolve() == defining:
+    for folder, pattern in (
+        (ROOT / "src", "*.py"),
+        (ROOT / "app", "*.py"),
+        (ROOT / "api", "*.py"),
+        (ROOT / "bank-website" / "frontend" / "src", "*.ts*"),
+    ):
+        for fpath in folder.rglob(pattern):
+            if fpath.resolve() == defining:
                 continue
-            src = py.read_text(encoding="utf-8")
+            src = fpath.read_text(encoding="utf-8")
             for lit in ('"unrisky"', "'unrisky'", '"needs review"', "'needs review'"):
-                assert lit not in src, f"{lit} duplicated in {py}"
+                assert lit not in src, f"{lit} duplicated in {fpath}"
 
 
 @pytest.mark.parametrize("band_val", ["Low", "Medium", "High"])
@@ -111,3 +116,69 @@ def test_streamlit_batch_shows_risk_label_column_and_disclaimer(client, monkeypa
     assert "risk_label" in df.columns and "risk_band" in df.columns
     assert set(df["risk_label"]).issubset(set(BAND_LABELS.values()))
     assert any("avtomatik" in c.value for c in at.caption)
+
+
+def test_bank_endpoints_include_risk_band_label_while_core_api_unchanged(tmp_path, monkeypatch, client):
+    import sqlite3
+    from api import bank
+
+    # Core /predict schema must stay strictly unchanged (no risk_band_label key)
+    pr = client.post("/predict", json={"applicant": {"ext_source_2": 0.5, "credit_income_ratio": 2.0, "days_employed": -1000}})
+    assert pr.status_code == 200
+    assert "risk_band_label" not in pr.json()
+    assert pr.json()["risk_band"] in {"Low", "Medium", "High"}
+
+    # Temp isolated SQLite DB for /bank/apply and /bank/credit-check
+    db_file = tmp_path / "bank_test.db"
+    con = sqlite3.connect(db_file)
+    cols = ["pin TEXT PRIMARY KEY", "first_name TEXT", "last_name TEXT", "sk_id_curr INTEGER UNIQUE NOT NULL"] + [
+        f'"{c}"'
+        for c in (
+            "name_contract_type", "amt_credit", "amt_income_total", "amt_annuity", "amt_goods_price",
+            "name_income_type", "name_education_type", "name_family_status", "name_housing_type",
+            "cnt_children", "cnt_fam_members", "flag_own_car", "flag_own_realty", "region_rating_client",
+            "region_rating_client_w_city", "flag_work_phone", "flag_email", "flag_mobil",
+            "flag_cont_mobile", "days_birth", "days_employed",
+        )
+    ]
+    con.execute(f"CREATE TABLE customers ({', '.join(cols)})")
+    con.commit()
+    con.close()
+    monkeypatch.setattr(bank, "DATABASE_URL", None)
+    monkeypatch.setattr(bank, "DB_PATH", db_file)
+
+    app_payload = {
+        "pin": "AB12345",
+        "first_name": "Ada",
+        "last_name": "Lovelace",
+        "birth_date": "1990-01-01",
+        "name_contract_type": "Cash loans",
+        "amt_credit": 100000,
+        "term_months": 24,
+        "amt_income_total": 50000,
+        "name_income_type": "Working",
+        "employed_years": 3,
+        "name_education_type": "Higher education",
+        "name_family_status": "Married",
+        "name_housing_type": "House / apartment",
+        "cnt_children": 0,
+        "flag_own_car": "N",
+        "flag_own_realty": "Y",
+        "region_rating_client": 2,
+        "has_work_phone": False,
+        "has_mobile_phone": True,
+        "has_email": True,
+    }
+    r_apply = client.post("/bank/apply", json=app_payload)
+    assert r_apply.status_code == 200, r_apply.text
+    j_apply = r_apply.json()
+    assert j_apply["risk_band"] in {"Low", "Medium", "High"}
+    assert j_apply["risk_band_label"] == label(j_apply["risk_band"])
+    assert j_apply["band_labels"] == dict(BAND_LABELS)
+
+    r_check = client.post("/bank/credit-check", json={"pin": "AB12345"})
+    assert r_check.status_code == 200, r_check.text
+    j_check = r_check.json()
+    assert j_check["risk_band_label"] == label(j_check["risk_band"])
+    assert j_check["band_labels"] == dict(BAND_LABELS)
+

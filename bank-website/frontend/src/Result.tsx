@@ -3,7 +3,7 @@ import type { CreditResult } from "./api";
 
 const BAND = {
   Low: { icon: CircleCheck, cls: "bg-low-soft text-low", bar: "bg-low", w: "w-1/4", text: "Your profile shows a low level of credit risk." },
-  Medium: { icon: TriangleAlert, cls: "bg-mid-soft text-mid", bar: "bg-mid", w: "w-1/2", text: "Your profile shows a moderate level of credit risk." },
+  Medium: { icon: TriangleAlert, cls: "bg-mid-soft text-mid", bar: "bg-mid", w: "w-1/2", text: "Your profile shows a moderate level of credit risk and is routed for manual review by a specialist — this is not a rejection." },
   High: { icon: OctagonAlert, cls: "bg-high-soft text-high", bar: "bg-high", w: "w-5/6", text: "Your profile shows an elevated level of credit risk." },
 } as const;
 
@@ -32,13 +32,17 @@ export default function Result({ result: r, onBack }: { result: CreditResult; on
       <div className="mt-6 rounded-[var(--radius-card)] border border-line bg-surface p-6 shadow-card" role="status">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <span className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-lg font-semibold ${b.cls}`}>
-            <b.icon size={22} aria-hidden />{r.risk_band} risk
+            <b.icon size={22} aria-hidden />{r.risk_band_label ?? `${r.risk_band} risk`}
           </span>
           <p className="text-sm text-fg-muted">Estimated default probability <strong className="tabular-nums text-fg">{(r.prediction_probability * 100).toFixed(1)}%</strong></p>
         </div>
         <div className="mt-5 h-2 rounded-full bg-muted" aria-hidden><div className={`h-2 rounded-full ${b.bar} ${b.w}`} /></div>
-        <div className="mt-1 flex justify-between text-xs text-fg-muted" aria-hidden><span>Low</span><span>Medium</span><span>High</span></div>
-        <p className="mt-4">{b.text} A credit specialist will review your request and contact you with the next steps.</p>
+        <div className="mt-1 flex justify-between text-xs text-fg-muted" aria-hidden>
+          <span>{r.band_labels?.Low ?? "Low"}</span>
+          <span>{r.band_labels?.Medium ?? "Medium"}</span>
+          <span>{r.band_labels?.High ?? "High"}</span>
+        </div>
+        <p className="mt-4">{b.text} This is decision support only, not an automatic approval or rejection — a credit specialist will review your request and contact you with the next steps.</p>
       </div>
 
       <dl className="mt-4 grid gap-4 sm:grid-cols-3">
