@@ -1261,4 +1261,8 @@ def main(argv: Sequence[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    # Run through the imported module, so pickled transformers are recorded as
+    # src.analysis.segments.* instead of __main__.* and load from any program.
+    from src.analysis.segments import main as _imported_main
+
+    raise SystemExit(_imported_main())

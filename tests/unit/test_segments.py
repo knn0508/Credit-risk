@@ -217,3 +217,15 @@ def test_fold0_comparison_and_markdown_rendering():
     assert "segments describe; the calibrated PD decides" in md
     for lbl in BAND_LABELS.values():
         assert lbl in md
+
+
+def test_cli_runs_through_imported_module(monkeypatch):
+    """Otherwise the saved pipeline records its classes as __main__.* and cannot be reloaded."""
+    import runpy
+
+    import src.analysis.segments as segments
+
+    monkeypatch.setattr(segments, "main", lambda: 7)
+    with pytest.raises(SystemExit) as exit_info:
+        runpy.run_module("src.analysis.segments", run_name="__main__")
+    assert exit_info.value.code == 7

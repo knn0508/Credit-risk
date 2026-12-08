@@ -1,0 +1,64 @@
+{
+  "batch_name": "application_test",
+  "batch_rows": 48744,
+  "batch_missing": 0.10339006440065032,
+  "train_missing": 0.11634072007108656,
+  "status": "watch",
+  "psi": 0.05260106930325688,
+  "segments": [
+    {
+      "segment": "S1",
+      "baseline_share": 0.0515511690676726,
+      "batch_share": 0.016802067946824224,
+      "batch_n": 819,
+      "relative_change": -0.6740700889873574,
+      "z": -33.525645356105315,
+      "flagged": true
+    },
+    {
+      "segment": "S2",
+      "baseline_share": 0.2519023771584664,
+      "batch_share": 0.2654070244542918,
+      "batch_n": 12937,
+      "relative_change": 0.05361063856626447,
+      "z": 6.256440600588851,
+      "flagged": false
+    },
+    {
+      "segment": "S3",
+      "baseline_share": 0.19734724074013854,
+      "batch_share": 0.2465534219596258,
+      "batch_n": 12018,
+      "relative_change": 0.24933807554107434,
+      "z": 24.5632411103418,
+      "flagged": false
+    },
+    {
+      "segment": "S4",
+      "baseline_share": 0.42220578192579106,
+      "batch_share": 0.3979566715903496,
+      "batch_n": 19398,
+      "relative_change": -0.057434339778188126,
+      "z": -9.915723124995909,
+      "flagged": false
+    },
+    {
+      "segment": "S5",
+      "baseline_share": 0.0031299795128613703,
+      "batch_share": 0.0020515345478417856,
+      "batch_n": 100,
+      "relative_change": -0.34455336227862077,
+      "z": -4.009732914182205,
+      "flagged": true
+    },
+    {
+      "segment": "S6",
+      "baseline_share": 0.07386345159507007,
+      "batch_share": 0.07122927950106679,
+      "batch_n": 3472,
+      "relative_change": -0.0356627267900258,
+      "z": -2.0369528991741603,
+      "flagged": false
+    }
+  ]
+}
