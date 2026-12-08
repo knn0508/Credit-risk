@@ -31,8 +31,8 @@
   let renderer, scene, camera, dotTex, poolTex;
   let stations = [], camCurve, lookCurve, keyLight, rimLight, envGroups = {};
   let labelsEl, labelNodes = [], labelsOn = true;
-  const S = { u: 0, dolly: 0, stS: [], px: 0, py: 0, pxS: 0, pyS: 0, intro: 1, reduced: false, mobile: false, time: 0, highlight: -1 };
-  const N = 14;
+  const S = { u: 0, dolly: 0, stS: [], px: 0, py: 0, pxS: 0, pyS: 0, intro: 1, reduced: false, mobile: false, time: 0 };
+  const N = 16;
 
   /* ---------- helpers ---------- */
   const stdMat = (color, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: new THREE.Color(color).multiplyScalar(0.55), metalness: 0.6, roughness: 0.34, emissive: color, emissiveIntensity: 0.18 }, o));
@@ -54,9 +54,9 @@
     // side < 0 moves the camera left so the object sits to the right of the copy
     const F = { side: -6.4, h: 1.6, dist: 24, yaw: (i % 2 ? 0.16 : -0.14), look: 0 };
     if (i === 0) Object.assign(F, { side: -8.5, h: 0.5, dist: 20, yaw: -0.08 });
-    if (i === 8 || i === 9) Object.assign(F, { side: -1.2, h: 2.2, dist: 27 });
-    if (i === 12) Object.assign(F, { side: 0, h: 7, dist: 25, yaw: 0, look: 1.5 });
-    if (i === 13) Object.assign(F, { side: 0, h: 0.5, dist: 26, yaw: 0 });
+    if (i === 10) Object.assign(F, { side: -1.2, h: 2.2, dist: 27 });
+    if (i === 14) Object.assign(F, { side: 0, h: 7, dist: 25, yaw: 0, look: 1.5 });
+    if (i === 15) Object.assign(F, { side: 0, h: 0.5, dist: 26, yaw: 0 });
     if (S.mobile) { F.side = 0; F.dist += 9; F.h += 1.5; }
     return F;
   }
@@ -128,6 +128,22 @@
     const g = new THREE.Group(); g.position.copy(stationPos(i)); scene.add(g);
     const st = { i, g, presence: 0, labels: false, update: null };
     build(st, g); stations[i] = st; return st;
+  }
+
+  // quiet backdrop: two slow rings and a dust halo — deliberately not chart-shaped
+  function ambient(i, color) {
+    mkStation(i, (st, g) => {
+      st.labels = false;
+      const rings = [5.4, 7.2].map((r, k) => {
+        const m = new THREE.Mesh(new THREE.TorusGeometry(r, 0.014, 6, 160), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.28 }));
+        m.rotation.set(1.1 + k * 0.5, k * 0.7, 0); g.add(m); return m;
+      });
+      const n = 500, a = new Float32Array(n * 3), rr = rng(i + 50);
+      for (let k = 0; k < n; k++) { const th = rr() * Math.PI * 2, rad = 4 + rr() * 5; a.set([Math.cos(th) * rad, (rr() - 0.5) * 5, Math.sin(th) * rad], k * 3); }
+      const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(a, 3));
+      const dust = new THREE.Points(pg, pointsMat(0.11, color, 0.55)); g.add(dust);
+      st.update = t => { if (S.reduced) return; rings[0].rotation.z = t * 0.05; rings[1].rotation.z = -t * 0.035; dust.rotation.y = t * 0.03; };
+    });
   }
 
   function buildStations() {
@@ -227,36 +243,8 @@
       };
     });
 
-    // 3 — PSI bars with pruning
-    mkStation(3, (st, g) => {
-      const bars = [], H = 3.6, n = D.psi.top.length;
-      const base = new THREE.Mesh(new THREE.BoxGeometry(n * 0.95 + 1.2, 0.06, 1.6), stdMat(0x0a1226, { emissiveIntensity: 0.05 }));
-      base.position.y = -0.03; g.add(base);
-      D.psi.top.forEach((d, k) => {
-        const geo = new THREE.BoxGeometry(0.62, 1, 0.62); geo.translate(0, 0.5, 0);
-        // d.drop: 'bb' (decision 0003) or 'ann' (decision 0007) → both pruned in the scene
-        const m = new THREE.Mesh(geo, stdMat(d.drop ? C.coral : C.cyan, { transparent: true, opacity: 0.92, emissiveIntensity: 0.3 }));
-        m.position.set((k - (n - 1) / 2) * 0.95, 0, 0); m.userData = { h: d.v * H, bb: !!d.drop };
-        m.scale.y = 0.001; g.add(m); bars.push(m);
-      });
-      const thr = new THREE.Mesh(new THREE.PlaneGeometry(n * 0.95 + 1.6, 1.9), new THREE.MeshBasicMaterial({ color: C.amber, transparent: true, opacity: 0.12, side: THREE.DoubleSide, depthWrite: false }));
-      thr.rotation.x = -Math.PI / 2; thr.position.y = 0.25 * H; g.add(thr);
-      const thrEdge = new THREE.LineSegments(new THREE.EdgesGeometry(thr.geometry), lineMat(C.amber, 0.6)); thrEdge.rotation.copy(thr.rotation); thrEdge.position.copy(thr.position); g.add(thrEdge);
-      label(st, new THREE.Vector3((n * 0.95) / 2 + 0.6, 0.25 * H, 0), `PSI<b>0.25</b>`);
-      label(st, new THREE.Vector3(-(n - 1) / 2 * 0.95, 1.72458 * H + 0.5, 0), `max PSI<b>1.72</b>`);
-      g.rotation.y = -0.35; g.position.y -= 2.2;
-      const pool = lightPool(9, C.coral, 0.12); pool.position.y = -0.1; g.add(pool);
-      st.update = (t, p, s) => {
-        const prune = clamp((s - 0.35) / 0.3);
-        bars.forEach((b, k) => {
-          const grow = clamp(p * 1.6 - k * 0.04);
-          const target = b.userData.h * grow * (b.userData.bb ? lerp(1, 0.04, prune) : 1);
-          b.scale.y = Math.max(0.001, target);
-          b.material.opacity = b.userData.bb ? lerp(0.92, 0.25, prune) : 0.92;
-        });
-        g.rotation.y = -0.35 + (S.reduced ? 0 : Math.sin(t * 0.2) * 0.08);
-      };
-    });
+    // 3 — ambient (the chart lives in the panel)
+    ambient(3, C.coral);
 
     // 4 — imbalance particle sphere
     mkStation(4, (st, g) => {
@@ -323,32 +311,8 @@
       };
     });
 
-    // 6 — benchmark columns
-    mkStation(6, (st, g) => {
-      const n = D.benchmark.length, cols = [];
-      D.benchmark.forEach((d, k) => {
-        const geo = new THREE.CylinderGeometry(0.55, 0.55, 1, 40); geo.translate(0, 0.5, 0);
-        const chosen = !!d.chosen;
-        const m = new THREE.Mesh(geo, stdMat(chosen ? C.cyan : 0x3a5488, { transparent: true, opacity: chosen ? 0.95 : 0.78, emissiveIntensity: chosen ? 0.45 : 0.12 }));
-        const x = (k - (n - 1) / 2) * 1.85, z = -Math.pow(Math.abs(k - (n - 1) / 2), 1.4) * 0.45;
-        m.position.set(x, 0, z); m.userData.h = Math.max(0.04, (d.auc - 0.5) * 17); m.scale.y = 0.001;
-        const cap = new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.015, 6, 60), new THREE.MeshBasicMaterial({ color: chosen ? C.cyan : C.white, transparent: true, opacity: chosen ? 0.9 : 0.25 }));
-        cap.rotation.x = Math.PI / 2; cap.position.set(x, 0, z);
-        g.add(m, cap); cols.push({ m, cap, d });
-        const lb = label(st, new THREE.Vector3(x, m.userData.h + 0.7, z), `${d.m}<b>${d.approx ? '~' : ''}${d.auc.toFixed(d.auc === 0.5 ? 1 : 4)}</b>`);
-        cols[k].lb = lb;
-      });
-      const pool = lightPool(11, C.cyan, 0.12); pool.position.y = 0.02; g.add(pool);
-      g.rotation.y = -0.25; g.position.y -= 3;
-      st.update = (t, p) => {
-        cols.forEach((c, k) => {
-          const grow = clamp(p * 1.7 - k * 0.07), e = 1 - Math.pow(1 - grow, 3);
-          c.m.scale.y = Math.max(0.001, c.m.userData.h * e); c.cap.position.y = c.m.userData.h * e;
-          const hi = S.highlight === k;
-          c.m.material.emissiveIntensity = lerp(c.m.material.emissiveIntensity, hi ? 0.9 : (c.d.chosen ? 0.45 : 0.12), 0.12);
-        });
-      };
-    });
+    // 6 — ambient
+    ambient(6, C.cyan);
 
     // 7 — sequential boosted trees (schematic)
     mkStation(7, (st, g) => {
@@ -366,15 +330,13 @@
         const tg = new THREE.Group();
         const lines = new THREE.LineSegments(lg, lineMat(C.blue, 0.75));
         const nodes = new THREE.Points(pg, pointsMat(0.34, C.cyan, 0.9));
-        const resid = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1, 0.5).translate(0, 0.5, 0), stdMat(C.coral, { transparent: true, opacity: 0.75 }));
-        const rh = 2.6 * Math.pow(0.78, k); resid.scale.y = rh; resid.position.set(0, -5.2, 0);
-        tg.add(lines, nodes, resid);
+        tg.add(lines, nodes);
         tg.position.set(k * 2.5 - 10, 2 - k * 0.12, -k * 1.4); tg.scale.setScalar(1 - k * 0.04);
         g.add(tg); trees.push({ tg, lines, nodes });
       }
       label(st, new THREE.Vector3(-10, 2.8, 0), `ağac 1<b>target-i öyrənir</b>`);
       label(st, new THREE.Vector3(-10 + 8 * 2.5, 2.6 - 8 * 0.12, -8 * 1.4), `ağac n<b>qalığı öyrənir</b>`);
-      label(st, new THREE.Vector3(-10.6, -5.6, 0), `qalıq səhv<b>sxematik</b>`);
+      label(st, new THREE.Vector3(-10.6, -1.8, 0), `boosting<b>sxematik</b>`);
       g.rotation.y = 0.22; g.position.x += 5;
       st.update = (t) => {
         const hot = S.reduced ? -1 : Math.floor(t * 1.6) % 9;
@@ -387,56 +349,41 @@
       };
     });
 
-    // 8 — risk band volumes
-    mkStation(8, (st, g) => {
-      st.labels = false;
-      const colors = [C.cyan, C.amber, C.coral], vols = [];
-      D.holdout.bands.forEach((b, k) => {
-        const r = Math.sqrt(b.share) * 0.3, h = b.dr * 0.19;
-        const geo = new THREE.CylinderGeometry(r, r, 1, 64, 1, true); geo.translate(0, 0.5, 0);
-        const m = new THREE.Mesh(geo, stdMat(colors[k], { transparent: true, opacity: 0.32, side: THREE.DoubleSide, emissiveIntensity: 0.5, depthWrite: false }));
-        const top = new THREE.Mesh(new THREE.CircleGeometry(r, 64), new THREE.MeshBasicMaterial({ color: colors[k], transparent: true, opacity: 0.55, side: THREE.DoubleSide }));
-        top.rotation.x = -Math.PI / 2;
-        const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.02, 6, 90), new THREE.MeshBasicMaterial({ color: colors[k] }));
-        ring.rotation.x = Math.PI / 2;
-        const x = (k - 1) * 5.6;
-        m.position.x = top.position.x = ring.position.x = x; m.userData.h = h; m.scale.y = 0.001;
-        const pool = lightPool(r * 1.8, colors[k], 0.25); pool.position.set(x, 0.01, 0);
-        g.add(m, top, ring, pool); vols.push({ m, top, h });
-        label(st, new THREE.Vector3(x, h + 0.8, 0), `${b.b}<b>${b.dr}% defolt · ${b.share}%</b>`);
-      });
-      g.position.y -= 2.5; g.rotation.x = 0.06;
-      st.update = (t, p) => {
-        vols.forEach((v, k) => {
-          const grow = clamp(p * 1.6 - k * 0.12), e = 1 - Math.pow(1 - grow, 3);
-          v.m.scale.y = Math.max(0.001, v.h * e); v.top.position.y = v.h * e;
-        });
-        g.rotation.y = S.reduced ? 0 : Math.sin(t * 0.15) * 0.12;
-      };
-    });
+    // 8, 9 — ambient
+    ambient(8, C.amber);
+    ambient(9, C.blue);
 
-    // 9 — SHAP slabs
-    mkStation(9, (st, g) => {
-      st.labels = false;
-      const slabs = [];
-      D.shap.forEach(([f, v], k) => {
-        const ft = f.startsWith('ft_');
-        const geo = new THREE.BoxGeometry(1, 0.46, 0.46); geo.translate(0.5, 0, 0);
-        const m = new THREE.Mesh(geo, stdMat(ft ? C.cyan : C.blue, { emissiveIntensity: ft ? 0.4 : 0.22 }));
-        m.position.set(-4, 3.8 - k * 0.82, -k * 0.25); m.userData.w = (v / D.shap[0][1]) * 6.2; m.scale.x = 0.001;
-        g.add(m); slabs.push(m);
-      });
-      const axis = new THREE.Mesh(new THREE.BoxGeometry(0.03, 9, 0.03), new THREE.MeshBasicMaterial({ color: C.white, transparent: true, opacity: 0.4 }));
-      axis.position.set(-4, -0.1, 0); g.add(axis);
-      g.rotation.y = -0.38;
-      st.update = (t, p) => {
-        slabs.forEach((m, k) => { const grow = clamp(p * 1.7 - k * 0.06), e = 1 - Math.pow(1 - grow, 3); m.scale.x = Math.max(0.001, m.userData.w * e); });
-        g.rotation.y = -0.38 + (S.reduced ? 0 : Math.sin(t * 0.18) * 0.06);
-      };
-    });
-
-    // 10 — API request path
+    // 10 — one crowd separates into 6 groups as you scroll. Dot count follows segment share; positions are illustrative.
     mkStation(10, (st, g) => {
+      const cols = [0x45e1ff, 0x3d7bff, 0x8f7bff, 0x7f93bd, 0xff6b5e, 0xffb547], n = 1800, rr = rng(31);
+      const from = new Float32Array(n * 3), to = new Float32Array(n * 3), pos = new Float32Array(n * 3), col = new Float32Array(n * 3);
+      const centres = D.segments.map((d, k) => { const a = (k / 6) * Math.PI * 2 + 0.5; return new THREE.Vector3(Math.cos(a) * 6.4, Math.sin(a) * 4.4, (k % 2 ? 1 : -1) * 1.2); });
+      const ball = R => { const th = rr() * Math.PI * 2, ph = Math.acos(2 * rr() - 1), r = R * Math.cbrt(rr()); return [r * Math.sin(ph) * Math.cos(th), r * Math.cos(ph), r * Math.sin(ph) * Math.sin(th)]; };
+      let i = 0;
+      D.segments.forEach((d, k) => {
+        const m = k === 5 ? n - i : Math.max(6, Math.round(n * d.share / 100)), cc = new THREE.Color(cols[k]), rad = 0.5 + Math.sqrt(d.share) * 0.27;
+        for (let j = 0; j < m && i < n; j++, i++) {
+          from.set(ball(4.6), i * 3);
+          const q = ball(rad); to.set([centres[k].x + q[0], centres[k].y + q[1], centres[k].z + q[2]], i * 3);
+          col.set([cc.r, cc.g, cc.b], i * 3);
+        }
+        label(st, centres[k].clone().add(new THREE.Vector3(0, rad + 0.5, 0)), `${d.id}<b>${d.share}%</b>`);
+      });
+      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      g.add(new THREE.Points(geo, pointsMat(0.19, 0xffffff, 0.9, true)));
+      st.update = (t, p, s) => {
+        const e = clamp(S.reduced ? 1 : s * 2.2), k = e * e * (3 - 2 * e);
+        for (let j = 0; j < n * 3; j++) pos[j] = lerp(from[j], to[j], k);
+        geo.attributes.position.needsUpdate = true;
+        g.rotation.y = S.reduced ? 0 : Math.sin(t * 0.15) * 0.18;
+      };
+    });
+
+    // 11 — ambient
+    ambient(11, C.amber);
+
+    // 12 — API request path
+    mkStation(12, (st, g) => {
       const gates = [-7.5, -2.5, 2.5, 7.5], gn = ['validasiya', 'feature-lar', 'bundle', 'cavab'];
       gates.forEach((x, k) => {
         const t = new THREE.Mesh(new THREE.TorusGeometry(2.1, 0.05, 12, 100), stdMat(k === 3 ? C.amber : C.cyan, { emissiveIntensity: 0.7 }));
@@ -466,8 +413,8 @@
       };
     });
 
-    // 11 — floating UI panels (schematic textures)
-    mkStation(11, (st, g) => {
+    // 13 — floating UI panels (schematic textures)
+    mkStation(13, (st, g) => {
       const pages = ['Overview', 'Single Applicant', 'Risk Explanation', 'Batch / Portfolio'], panels = [];
       pages.forEach((name, k) => {
         const c = document.createElement('canvas'); c.width = 640; c.height = 420; const x = c.getContext('2d');
@@ -495,8 +442,8 @@
       };
     });
 
-    // 12 — three governance pillars
-    mkStation(12, (st, g) => {
+    // 14 — three governance pillars
+    mkStation(14, (st, g) => {
       st.labels = false;
       const colors = [C.cyan, C.coral, C.amber], parts = [];
       colors.forEach((c, k) => {
@@ -517,8 +464,8 @@
       };
     });
 
-    // 13 — closing halo
-    mkStation(13, (st, g) => {
+    // 15 — closing halo
+    mkStation(15, (st, g) => {
       st.labels = false;
       const r1 = new THREE.Mesh(new THREE.TorusGeometry(10, 0.03, 8, 220), new THREE.MeshBasicMaterial({ color: C.cyan, transparent: true, opacity: 0.7 }));
       const r2 = new THREE.Mesh(new THREE.TorusGeometry(11.4, 0.015, 8, 220), new THREE.MeshBasicMaterial({ color: C.blue, transparent: true, opacity: 0.5 }));
@@ -585,7 +532,6 @@
     set(u, dolly, stS) { S.u = u; S.dolly = dolly; for (let i = 0; i < N; i++) S.stS[i] = stS[i] || 0; },
     pointer(x, y) { S.px = x; S.py = y; },
     setIntro(v) { S.intro = v; },
-    highlight(k) { S.highlight = k; },
     render(time, dt) {
       if (!renderer) return;
       S.time = time;

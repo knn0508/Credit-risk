@@ -13,6 +13,7 @@ from api import bank, no_history, service
 from api.bundle import Bundle, BundleError, ExplainUnavailable, load_bundle
 from api.schemas import (BatchRequest, BatchResponse, BatchRow, BatchSummary, RowError, ExplainResponse, ModelInfo,
                          Prediction, PredictRequest)
+from src.evaluation.band_labels import BAND_LABELS, label as band_label
 
 log = logging.getLogger("credit_api")  # giriş dəyərləri YAZILMIR
 
@@ -170,6 +171,7 @@ def create_app(bundle: Bundle | None = None) -> FastAPI:
         logged([pred], t0)
         return {"customer": profile, "prediction_id": pred.prediction_id, "model_version": pred.model_version,
                 "prediction_probability": pred.prediction_probability, "risk_band": pred.risk_band,
+                "risk_band_label": band_label(pred.risk_band), "band_labels": dict(BAND_LABELS),
                 "explanation": ex, "data_coverage": round(float(have.mean()), 3), "warnings": pred.warnings, "disclaimer": pred.disclaimer}
 
     @app.post("/bank/apply")

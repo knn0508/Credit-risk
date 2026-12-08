@@ -39,6 +39,23 @@ Train: RTX 4060 (CUDA), inference CPU. Holdout əvvəl baseline üçün açılı
 [`docs/improvement-summary.md`](docs/improvement-summary.md), təcrübələr: [`docs/improvement-log.md`](docs/improvement-log.md),
 hesabat: [`reports/validation_report_xgb-frozenv2-20261202-c0b4bb4.md`](reports/validation_report_xgb-frozenv2-20261202-c0b4bb4.md).
 
+### Portfel seqmentləri və risk etiketləri (yalnız təsviri analiz)
+
+İdarəetmə qaydası: **"segments describe; the calibrated PD decides."** Nəzarətsiz klasterləşdirmə yalnız hər risk
+bandında *kimin* olduğunu təsvir edir; `target` və `code_gender` klasterləşdirməyə daxil edilmir və klaster ID-si heç vaxt
+model feature-ı və ya qərar qaydası kimi istifadə olunmur. UI səviyyəsində band etiketləri tək mənbədən
+(`src/evaluation/band_labels.py`) göstərilir: `Low` → **unrisky**, `Medium` → **needs review** (insan baxışı, avtomatik rədd
+deyil), `High` → **risky** (API-nin daxili `Low / Medium / High` dəyərləri dəyişmir).
+
+| Göstərici | Dəyər |
+|---|---|
+| Pipeline (`role='train'`, `n = 246,008`) | `>50%` null drop (`316 → 234` ədədi feature, 5 `*_has_history` saxlanılır) → `skew > 2` üçün `log1p` (`136` sütun) → median imputer → `StandardScaler` → `KMeans(k=6, seed=42, n_init=5)` |
+| 20k train silhouette (`k ∈ {4,6,8,10}`) | `k=4`: 0.0911 (max pay 53.9%) · **`k=6`: 0.0697 (seçildi, 5 əsas seqment, max pay 42.2%)** · `k=8`: 0.0383 · `k=10`: 0.0289 |
+| Validation `fold 0` ROC-AUC (`n = 49,202`) | Klaster-yalnız `k=2`: **0.5072** · `k=6`: **0.5396** · `k=20`: **0.6042** vs nəzarətli XGBoost OOF: **0.7906** |
+| Proksi-qərəz auditi (`>2.0x` populyasiya payı) | `age_group`, `region_rating_client`, `code_gender` üzrə `0` əsas altqrup `2.0x` həddini aşır (maksimum: `Region 1` S1-də `1.69x`) |
+
+Tam seqment hesabatı: [`reports/segments_frozenv2.md`](reports/segments_frozenv2.md).
+
 ## Arxitektura
 
 ```
@@ -66,8 +83,9 @@ kalibrasiya və hədlər OOF-da seçilir, holdout yalnız son hesabatda bir dəf
 | `src/data/` | inventar, audit, aqreqasiya, `build`, drift, tək-müraciət validasiyası |
 | `src/features/` | `ApplicationFeatures`, `AggregateFeatures`, `Winsorizer` |
 | `src/models/` | protokol (split/CV), baseline, benchmark, tuning, bundle |
-| `src/evaluation/`, `src/explainability/` | metrik, kalibrasiya, hədlər, risk bandı, subgroup audit, SHAP |
-| `api/`, `app/`, `deployment/` | FastAPI, Streamlit, Dockerfile və compose |
+| `src/evaluation/`, `src/explainability/` | metrik, kalibrasiya, hədlər, risk bandı, `band_labels`, subgroup audit, SHAP |
+| `src/analysis/` | `segments.py` — train-only KMeans portfel seqmentasiyası və proksi auditi (yalnız təsviri) |
+| `api/`, `app/`, `bank-website/`, `deployment/` | FastAPI, Streamlit, Demo Bank React/Vite UI, Dockerfile və compose |
 | `configs/` | `data.yaml`, `training.yaml`, `risk_policy.yaml`, `feature_display_names.yaml` |
 | `docs/contracts/` | data, model bundle, API və izah kontraktları |
 | `docs/decisions/` | qərar qeydləri 0001–0004 |
@@ -104,6 +122,9 @@ python -m src.models.tune                                # tuning nəticəsi art
 python -m src.evaluation.run_oof     artifacts/models/<version>
 python -m src.evaluation.run_holdout artifacts/models/<version>
 python -m src.evaluation.run_audit   artifacts/models/<version> <low_max> <medium_max> oof
+
+# 4. Portfel seqmentləri (yalnız təsviri analiz; DuckDB v_train-də fit, v_holdout-da predict-only hesabat)
+python -m src.analysis.segments --tag frozenv2
 ```
 
 XGBoost və CatBoost GPU-da işləyə bilər (`device: auto`, CPU fallback var); LightGBM və LogReg CPU-dadır.
@@ -124,10 +145,12 @@ Bundle qaydaları: [`docs/contracts/model-bundle.md`](docs/contracts/model-bundl
 ## API və UI
 
 ```bash
-# API
+# API (:8000, lokal SQLite bank.db üçün DATABASE_URL təyin olunmamalıdır)
 BUNDLE_DIR=artifacts/models/<version> uvicorn api.main:app --port 8000
-# UI (ayrı terminal)
+# Streamlit UI (:8501, ayrı terminal)
 API_URL=http://localhost:8000 streamlit run app/streamlit_app.py
+# Demo Bank veb-saytı (:5173, ayrı terminal; /bank/* sorğularını :8000-ə yönləndirir)
+cd bank-website/frontend && npm install && npm run dev
 ```
 
 | Endpoint | Təyinat |
@@ -137,10 +160,12 @@ API_URL=http://localhost:8000 streamlit run app/streamlit_app.py
 | `POST /predict` | ehtimal, risk bandı, `prediction_id`, xəbərdarlıqlar, disclaimer |
 | `POST /explain` | `/predict` + SHAP faktorları (`include_values`, `top_n` parametrləri) |
 | `POST /predict/batch` | sətir-səviyyəli xəta ilə toplu qiymətləndirmə |
+| `POST /bank/credit-check`, `POST /bank/apply` | Demo Bank PIN yoxlaması və yeni müraciət (`risk_band` + `risk_band_label`) |
 
 Interaktiv sənəd: `http://localhost:8000/docs`. Törəmə `ft_*` feature-ları sorğuda göndərmək lazım deyil: API onları
 train ilə eyni `src/features` kodundan hesablayır. Loglarda giriş dəyərləri və fərdi izahlar yoxdur.
-Streamlit səhifələri: Overview, Single Applicant, Risk Explanation, Batch / Portfolio.
+Streamlit səhifələri: Overview, Single Applicant, Risk Explanation, Batch / Portfolio, Portfolio Segments (yalnız
+`reports/segments_*.json` oxuyur; UI daxilində model fit edilmir).
 
 Nümunə sorğular (sintetik, real sətir yoxdur): [`docs/data/sample-applicants.json`](docs/data/sample-applicants.json).
 
@@ -159,7 +184,7 @@ healthcheck var. Bundle image-ə daxil deyil, read-only volume kimi qoşulur. Ə
 python -m pytest -q
 ```
 
-Son yoxlamada 228 test keçib, 1 skip (Docker parity testi; CHECK_DOCKER_PARITY=1 ilə ayrıca keçib). Yoxlanmayanlar: modelin yenidən train ilə təkrarlanması və Streamlit UI-nin real
+Son yoxlamada 244 test keçib, 1 skip (Docker parity testi; CHECK_DOCKER_PARITY=1 ilə ayrıca keçib). Yoxlanmayanlar: modelin yenidən train ilə təkrarlanması və Streamlit UI-nin real
 brauzerdə yoxlanması (UI yalnız Streamlit `AppTest` ilə test olunub).
 
 ## Əsas qərarlar

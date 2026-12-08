@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap&subset=latin-ext" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=3">
+<link rel="stylesheet" href="css/style.css?v=9">
 </head>
 <body>
 
@@ -34,7 +34,7 @@
 </header>
 <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
 <nav class="rail" id="rail" aria-label="Bölmələr"></nav>
-<div class="counter mono" aria-hidden="true"><span id="secNum">00</span><i></i><span>12</span></div>
+<div class="counter mono" aria-hidden="true"><span id="secNum">00</span><i></i><span>14</span></div>
 
 <main id="top">
 
@@ -50,7 +50,7 @@
         <div><b class="num" data-to="354" data-fmt="int">0</b><span>model feature-ı · əvvəl 242</span></div>
         <div><b class="num" data-to="0.795" data-fmt="3">0</b><span>holdout ROC-AUC · əvvəl 0.790</span></div>
       </div>
-      <p class="hero__status mono reveal-up">Yeni model <code>xgb-frozenv2-20261202-c0b4bb4</code> — validasiyadan keçmiş namizəd, hələ təsdiqlənməyib. Canlı bundle: <code>xgb-20261125-e5bb45f</code>.</p>
+      <p class="hero__status mono reveal-up">Canlı model: <code>xgb-frozenv2-20261202-c0b4bb4</code> — 2026-12-02 texniki təsdiqlənib və deploy olunub; biznes təsdiqi gözlənilir. Əvvəlki: <code>xgb-20261125-e5bb45f</code>.</p>
     </div>
     <div class="scrollcue mono"><span>Sürüşdür</span><i></i></div>
   </div>
@@ -108,6 +108,7 @@
       </ul>
     </div>
     <div class="viz viz--tables">
+      <p class="take">Tarixçə cədvəlləri müraciət cədvəlindən <b>dəfələrlə böyükdür</b></p>
       <p class="viz__label mono">Hər cədvəldə xam sətir sayı · audit olunub</p>
       <div class="tablebars" id="tableBars"></div>
       <p class="viz__foot mono">≈ 58.4 M xam sətir → 307,511 müraciət sətri</p>
@@ -136,6 +137,7 @@
       </div>
     </div>
     <div class="viz viz--psi">
+      <p class="take">Qırmızı = train ilə test arasında sürüşdüyü üçün <b>çıxarılan</b> sütun</p>
       <p class="viz__label mono">PSI 0.25-dən yuxarı 13 sütun · <span class="c-cyan">■</span> saxlanılıb <span class="c-coral">■</span> çıxarılıb (bureau_balance 0003 · annuity 0007)</p>
       <div class="psi" id="psiChart"></div>
       <div class="adv">
@@ -163,15 +165,12 @@
       <p class="note">Buna görə xam accuracy yox, ROC-AUC, PR-AUC (baza 0.081) və kalibrasiya istifadə olunur.</p>
     </div>
     <div class="viz viz--imb">
-      <div class="donut">
-        <svg viewBox="0 0 200 200" aria-label="91.9 faiz ödənib, 8.1 faiz defolt">
-          <circle cx="100" cy="100" r="78" class="donut__bg"/>
-          <circle cx="100" cy="100" r="78" class="donut__ok" id="donutOk"/>
-          <circle cx="100" cy="100" r="78" class="donut__bad" id="donutBad"/>
-        </svg>
-        <div class="donut__mid"><b class="num" data-to="8.07" data-fmt="2">0</b><span>% defolt</span></div>
+      <div class="waffle">
+        <div id="waffle" class="waffle__grid" role="img" aria-label="Hər 100 müraciətdən təxminən 8-i defolt edir"></div>
+        <p class="waffle__cap"><b class="num" data-to="8.07" data-fmt="2">0</b>% defolt<span>hər 100 müraciətdən ~8-i</span></p>
       </div>
       <div class="agebars">
+        <p class="take">Gənclərdə defolt <b>daha çoxdur</b></p>
         <p class="viz__label mono">Yaş qrupları üzrə holdout defolt dərəcəsi</p>
         <div id="ageBars" class="vbars"></div>
       </div>
@@ -195,6 +194,7 @@
       </ul>
     </div>
     <div class="viz viz--uni">
+      <p class="take">Tək-tək ən güclü siqnal <b>xarici kredit skorlarıdır</b></p>
       <p class="viz__label mono">Univariate siqnal |AUC − 0.5| · <span class="c-cyan">■</span> yaradılmış <span class="c-dim">■</span> xam</p>
       <div id="uniBars" class="hbars"></div>
       <p class="viz__foot mono">Yalnız siqnal göstəricisidir — model keyfiyyəti deyil.</p>
@@ -218,6 +218,7 @@
       <p class="note">Təkmilləşdirmə run-unda (354 feature, 5 seed) ən yaxşı ansambl tək XGBoost-dan cəmi <b>+0.0003 AUC</b> yaxşıdır — qəbul həddi +0.001-dən aşağı. Ansambl rədd edildi, daha sadə tək model saxlanıldı.</p>
     </div>
     <div class="viz viz--bench">
+      <p class="take">Boosting modelləri <b>bir-birinə çox yaxındır</b></p>
       <p class="viz__label mono">İlkin benchmark · 242 feature · 5-fold OOF ROC-AUC (246,008 sətir)</p>
       <div id="benchBars" class="hbars hbars--bench"></div>
       <div class="ib">
@@ -248,12 +249,13 @@
       <p class="viz__label mono">Seçilmiş konfiqurasiya · configs/training_frozen_v2_proposal.yaml</p>
       <dl class="hyper" id="hyperGrid"></dl>
       <div class="wfall">
+        <p class="take">Yeni feature-lar və tuning birlikdə <b>+0.0042 AUC</b> verdi</p>
         <p class="viz__label mono">Təkmilləşdirmə addımları · ROC-AUC</p>
         <div id="wfallBars"></div>
         <p class="viz__foot mono">İlk dörd sütun train OOF-dur; holdout ayrıca ölçüdür, OOF addımı deyil. Δ hər addımın öz kontroluna qarşı ölçülüb. Ox 0.785 → 0.796.</p>
       </div>
     </div>
-    <p class="src mono">Mənbələr: docs/agent-handoffs/04-to-01-phaseB2.md · docs/improvement-log.md · docs/improvement-summary.md · docs/agent-handoffs/06-to-01-phaseE.md</p>
+    <p class="src mono">Mənbələr: docs/agent-handoffs/04-to-01-phaseB2.md · docs/improvement-log.md · docs/improvement-summary.md · docs/agent-handoffs/06-to-01-phaseE.md · bank-website/Handoff.md (2026-12-02)</p>
   </div>
 </section>
 
@@ -268,19 +270,21 @@
         <div><b class="num" data-to="61503" data-fmt="int">0</b><span>holdout · bir dəfə istifadə</span></div>
       </div>
       <div class="metrics">
-        <div><span class="mono">ROC-AUC · namizəd</span><b class="num" data-to="0.7946" data-fmt="4">0</b><em>CI 0.7882–0.8012 · əvvəl 0.7900</em></div>
+        <div><span class="mono">ROC-AUC · canlı model</span><b class="num" data-to="0.7946" data-fmt="4">0</b><em>CI 0.7882–0.8012 · əvvəl 0.7900</em></div>
         <div><span class="mono">PR-AUC</span><b class="num" data-to="0.2995" data-fmt="4">0</b><em>baza 0.081 · əvvəl 0.2904</em></div>
         <div><span class="mono">Brier</span><b class="num" data-to="0.06504" data-fmt="5">0</b><em>Platt-dan sonra · əvvəl 0.06549</em></div>
         <div><span class="mono">ECE</span><b class="num" data-to="0.0022" data-fmt="4">0</b><em>Platt-dan sonra · əvvəl 0.0021</em></div>
       </div>
-      <p class="note">OOF 0.7911 / 0.2840 (əvvəl 0.7869 / 0.2768). Holdout əvvəllər baseline üçün açılıb; bu namizəd üçün hədlər donduqdan sonra <b>bir dəfə</b> açılıb (qərar 0005). CI-lər üst-üstə düşür; cütləşmiş əhəmiyyət testi aparılmayıb. Status: <b>validasiyadan keçib, təsdiqlənməyib</b>.</p>
+      <p class="note">OOF 0.7911 / 0.2840 (əvvəl 0.7869 / 0.2768). Holdout əvvəllər baseline üçün açılıb; yeni model üçün hədlər donduqdan sonra <b>bir dəfə</b> açılıb (qərar 0005). CI-lər üst-üstə düşür; cütləşmiş əhəmiyyət testi aparılmayıb. Status: <b>texniki təsdiqlənib və canlıdır</b> (2026-12-02); hədlər provisional, biznes təsdiqi gözlənilir.</p>
     </div>
     <div class="viz viz--eval">
       <div class="rel">
-        <p class="viz__label mono">Reliability · holdout, 10 bərabər-say bin</p>
+        <p class="take">Model 10% deyəndə <b>təxminən 10%</b> defolt olur</p>
+        <p class="viz__label mono">Nöqtələr punktirə yaxın = düzgün ehtimal</p>
         <svg id="relChart" viewBox="0 0 300 300" aria-label="Kalibrasiya reliability diaqramı"></svg>
       </div>
       <div class="bands">
+        <p class="take">High-da defolt Low-dan <b>~21 dəfə</b> çoxdur</p>
         <p class="viz__label mono">Risk bandları · holdout <span class="tag">müvəqqəti hədlər</span></p>
         <div id="bandRows"></div>
         <p class="viz__foot mono">High = pozitiv: precision 0.317 · recall 0.392 (əvvəl 0.308 / 0.377). Hədlər OOF-da seçilib — fərziyyədir; biznes təsdiqi yoxdur.</p>
@@ -301,6 +305,7 @@
       <p class="note">Yaş üzrə High payı fərqi holdout-da 14.1 → <b>15.0 pp</b> genişlənib; defolt fərqini izləyir, yaş qruplarında kalibrasiya fərqi ≤ 0.002 — biznes/hüquqi baxış lazımdır. Gender, region və peşə fərqləri daralıb. v2 feature-ları zəif proksidir (gender AUC 0.64, yaş R² 0.18). <code>code_gender</code> modeldə yoxdur. Ədalətlilik <b>sübut olunmayıb</b> — Medium/High hallar insan baxışı tələb edir.</p>
     </div>
     <div class="viz viz--shap">
+      <p class="take">Model ən çox <b>xarici kredit skorlarına</b> baxır</p>
       <p class="viz__label mono">Qlobal · orta |SHAP| (log-odds), holdout</p>
       <div id="shapBars" class="hbars hbars--shap"></div>
       <div class="wf">
@@ -312,13 +317,65 @@
   </div>
 </section>
 
-<!-- 10 · API -->
-<section class="scene" data-station="10" data-title="FastAPI servisi">
+<!-- 10 · Seqmentlər -->
+<section class="scene" data-station="10" data-title="Portfel seqmentləri">
+  <div class="stage stage--wide">
+    <div class="copy">
+      <p class="meta mono"><span>10</span>Nəzarətsiz seqmentasiya (clustering)<em>Üzv 5 · Validation və Explainability Specialist</em></p>
+      <h2 class="split">Hər risk bandının içində <em>kim var?</em></h2>
+      <p class="lede">KMeans müraciətçiləri kredit profilinə görə 6 qrupa bölür — <b>target-i və gender-i görmədən</b>. Qruplar portfeli təsvir edir, heç kimə qərar vermir.</p>
+      <ol class="flow mono">
+        <li><b>316</b>rəqəmsal sütun</li><li><b>234</b>&gt;50% boş atıldı</li><li><b>log1p</b>136 əyri sütun</li><li><b>scale</b>median + standart</li><li><b>k = 6</b>KMeans</li>
+      </ol>
+      <ul class="points">
+        <li>Yalnız train-də öyrədilib (246,008); holdout (61,503) yalnız <code>predict</code> ilə, bir dəfə.</li>
+        <li><b>Niyə k = 6:</b> k = 4-də silhouette daha yüksəkdir (0.091 vs 0.070), amma portfelin 54%-i bir qrupda qalırdı.</li>
+        <li>Yenidən qurduqda yalnız <b>S6</b> sabit qalır; S1 və S5 təkrarlanmır. Bunlar təbii "tiplər" yox, təsvirdir.</li>
+      </ul>
+    </div>
+    <div class="viz viz--seg">
+      <p class="take">S6 orta müştəridən <b>1.6 dəfə</b> çox defolt edir — ən dayanıqlı qrup</p>
+      <p class="viz__label mono">Holdout · <span class="c-cyan">■</span> faktiki defolt <span class="c-amber">│</span> modelin orta PD-si · portfel ortası 8.07%<br>Adın altında: qrupu ən çox fərqləndirən göstərici (median, bütün holdout ilə)</p>
+      <div id="segRows"></div>
+      <p class="viz__foot mono">Band qarışığı: <span class="c-cyan">■</span> unrisky (Low) <span class="c-amber">■</span> needs review (Medium) <span class="c-coral">■</span> risky (High). "needs review" mütəxəssis baxışıdır, rədd deyil.</p>
+    </div>
+    <p class="src mono">Mənbələr: reports/segments_frozenv2.json · docs/agent-handoffs/segments-handoff-antigravity.md</p>
+  </div>
+</section>
+
+<!-- 11 · Yaxşı təcrübə -->
+<section class="scene" data-station="11" data-title="Yaxşı təcrübə">
+  <div class="stage stage--wide">
+    <div class="copy">
+      <p class="meta mono"><span>11</span>Bank sahəsində yaxşı təcrübə<em>Üzv 6 · Backend və MLOps Engineer</em></p>
+      <h2 class="split">Seqment <em>təsvir edir.</em> PD <em>qərar verir.</em></h2>
+      <p class="lede">Tənzimlənən pərakəndə kredit riskində standart yaxşı təcrübə: <b>nəzarətli model</b> riski ölçür, ondan ayrı, target-siz <b>clustering</b> portfeli təsvir edir.</p>
+      <div class="proof">
+        <p class="mono">Niyə qərarı klaster vermir · ROC-AUC (0.50 = təsadüfi)</p>
+        <div id="cvmBars" class="hbars hbars--cvm"></div>
+      </div>
+      <p class="note">Seqment modelin girişinə, hədlərə və fərdi qərara daxil olmur. Son qərar insandadır.</p>
+    </div>
+    <div class="viz viz--bp">
+      <p class="take">Niyə yaxşı təcrübədir: <b>dörd səbəb</b></p>
+      <ul class="why">
+        <li><b>Portfel səviyyəsində izah</b><span>Komitə 234 sütunu yox, 6 müştəri profilini oxuyur.</span><i>edilib</i></li>
+        <li><b>Model hər qrupda yoxlanıb</b><span>6 seqmentin hamısında faktiki defolt modelin PD-si ilə uyğundur; ən böyük fərq (S5: 15.7% vs 14.6%) təsadüf həddindədir.</span><i>edilib</i></li>
+        <li><b>"needs review" növbəsinə kontekst</b><span>Müraciətlərin 60%-i bu banddadır; profillər çox fərqlidir.</span><i>portfel səviyyəsində</i></li>
+        <li><b>Target-siz drift monitorinqi</b><span>Defoltu gözləmir. 48,744 yeni müraciətdə ilk dəfə gələnlərin payı 5.2% → 1.7% düşdü.</span><i>edilib, əllə işə salınır</i></li>
+      </ul>
+    </div>
+    <p class="src mono">Mənbələr: docs/agent-handoffs/segments-handoff-antigravity.md §5 · reports/segments_frozenv2.json (validation fold 0, n = 49,202) · segments_checks_frozenv2.json (train OOF) · segment_drift_application_test.json</p>
+  </div>
+</section>
+
+<!-- 12 · API -->
+<section class="scene" data-station="12" data-title="FastAPI servisi">
   <div class="stage">
     <div class="copy">
-      <p class="meta mono"><span>10</span>Proqram arxitekturası və serving<em>Üzv 6 · Backend və MLOps Engineer</em></p>
+      <p class="meta mono"><span>12</span>Proqram arxitekturası və serving<em>Üzv 6 · Backend və MLOps Engineer</em></p>
       <h2 class="split">Production üslubunda <em>FastAPI</em> servisi</h2>
-      <p class="lede">8000 portunda konteynerləşdirilmiş skorinq API-si — yalnız risk siyasəti olan, validasiyadan keçmiş bundle-ı yükləyir.</p>
+      <p class="lede">8000 portunda konteynerləşdirilmiş skorinq API-si — yalnız risk siyasəti olan, təsdiqlənmiş (approved) bundle-ı yükləyir.</p>
       <ul class="points">
         <li>Pydantic schema → yanlış payload-da <b>422</b>; təsdiqlənmiş bundle olmadıqda <b>503</b>.</li>
         <li>Törəmə <code>ft_*</code> feature-lar serverdə train kodu ilə hesablanır.</li>
@@ -326,7 +383,7 @@
         <li>Tarixçəsi olmayan müraciətçi: say sütunları = 0, nisbətlər = NaN — train ilə eyni.</li>
         <li>Latency, CPU, <code>/predict</code> tək sətir: p50 178 → 236 ms, p95 199 → 305 ms (yük altında ölçülüb; 3178 ağac, əvvəl 900).</li>
       </ul>
-      <div class="tests"><b class="num" data-to="228" data-fmt="int">0</b><span>keçən avtomatik test, 1 skip (Docker parity — ayrıca işlədilib, keçib) — unit, contract, validasiya, integration, smoke</span></div>
+      <div class="tests"><b class="num" data-to="255" data-fmt="int">0</b><span>keçən avtomatik test (<code>segments</code> branch), 1 skip (Docker parity — ayrıca işlədilib, keçib) — unit, contract, validasiya, integration, smoke</span></div>
     </div>
     <div class="viz viz--api">
       <p class="viz__label mono">POST /explain · sorğunun yolu</p>
@@ -341,22 +398,23 @@
         <span>GET /health</span><span>GET /model-info</span><span>POST /predict</span><span>POST /explain</span><span>POST /predict/batch</span>
       </div>
     </div>
-    <p class="src mono">Mənbələr: README.md · docs/contracts/prediction-api.md · docs/decisions/0006 · docs/agent-handoffs/06-to-01-phaseE.md</p>
+    <p class="src mono">Mənbələr: README.md · docs/contracts/prediction-api.md · docs/decisions/0006 · docs/agent-handoffs/06-to-01-phaseE.md · bank-website/Handoff.md (2026-12-02)</p>
   </div>
 </section>
 
-<!-- 11 · UI -->
-<section class="scene" data-station="11" data-title="Mütəxəssis UI">
+<!-- 13 · UI -->
+<section class="scene" data-station="13" data-title="Mütəxəssis UI">
   <div class="stage">
     <div class="copy">
-      <p class="meta mono"><span>11</span>İnterfeys və iş axını<em>Üzv 6 · Backend və MLOps Engineer</em></p>
+      <p class="meta mono"><span>13</span>İnterfeys və iş axını<em>Üzv 6 · Backend və MLOps Engineer</em></p>
       <h2 class="split">Kredit mütəxəssisi üçün <em>qərar dəstəyi</em> UI</h2>
-      <p class="lede">8501 portunda API ilə işləyən dörd səhifəli Streamlit tətbiqi — hər görünüşdə qərar dəstəyi xəbərdarlığı var.</p>
+      <p class="lede">8501 portunda API ilə işləyən beş səhifəli Streamlit tətbiqi — hər görünüşdə qərar dəstəyi xəbərdarlığı var.</p>
       <ul class="points">
         <li><code>docker compose</code> API :8000 və UI :8501-i birlikdə qaldırır.</li>
         <li>Python 3.13-slim image, pinlənmiş CPU asılılıqları, non-root istifadəçi, healthcheck — Python 3.13-də öyrədilmiş bundle-ı yüklədiyi yoxlanılıb.</li>
         <li>CPU ↔ CUDA parity: max |Δ| 6.3e-7 (tolerans 1e-6).</li>
         <li>Model bundle read-only qoşulur — image-ə daxil edilmir.</li>
+        <li>Bandlar insan dilində: <b>unrisky / needs review / risky</b> — Streamlit və demo bank saytında (<code>segments</code> branch).</li>
       </ul>
     </div>
     <div class="viz viz--ui">
@@ -366,27 +424,28 @@
         <article class="screen"><i>02</i><b>Single Applicant</b><p>Forma girişi → ehtimal və Low / Medium / High band.</p></article>
         <article class="screen"><i>03</i><b>Risk Explanation</b><p>Skoru yuxarı və ya aşağı çəkən SHAP faktorları.</p></article>
         <article class="screen"><i>04</i><b>Batch / Portfolio</b><p>CSV yükləmə, sətir səviyyəsində xətalar, band paylanması.</p></article>
+        <article class="screen"><i>05</i><b>Portfolio Segments</b><p>6 seqment, yalnız hazır hesabatdan oxuyur — canlı fit yoxdur.</p></article>
       </div>
     </div>
-    <p class="src mono">Mənbələr: app/streamlit_app.py · deployment/Dockerfile · docs/agent-handoffs/06-to-01-phaseE.md</p>
+    <p class="src mono">Mənbələr: app/streamlit_app.py · deployment/Dockerfile · docs/agent-handoffs/06-to-01-phaseE.md · bank-website/Handoff.md (2026-12-02)</p>
   </div>
 </section>
 
-<!-- 12 · İdarəetmə -->
-<section class="scene" data-station="12" data-title="İdarəetmə">
+<!-- 14 · İdarəetmə -->
+<section class="scene" data-station="14" data-title="İdarəetmə">
   <div class="stage stage--wide">
     <div class="copy copy--center">
-      <p class="meta mono"><span>12</span>İdarəetmə və perspektiv<em>Üzv 1 · Solutions Architect və Team Lead</em></p>
+      <p class="meta mono"><span>14</span>İdarəetmə və perspektiv<em>Üzv 1 · Solutions Architect və Team Lead</em></p>
       <h2 class="split">Məhdudiyyətlər, idarəetmə və <em>növbəti addımlar</em></h2>
     </div>
     <div class="matrix matrix--4">
       <div class="matrix__col">
         <p class="mono c-cyan">İmkanlar</p>
         <ul>
-          <li>Kalibrasiya olunmuş defolt ehtimalı, 0.795 holdout ROC-AUC (validasiyadan keçmiş namizəd)</li>
+          <li>Kalibrasiya olunmuş defolt ehtimalı, 0.795 holdout ROC-AUC (canlı model, 2026-12-02)</li>
           <li>SHAP faktorları ilə Low / Medium / High bandlaşdırma</li>
           <li>Leakage yoxlanmış, versiyalı, təkrarlana bilən pipeline</li>
-          <li>API + UI + Docker, 228 test</li>
+          <li>API + UI + Docker, 255 test; 6 portfel seqmenti (merge gözləyir); yeni model deploy olunub, bank DB v2 sütunlarına köçürülüb</li>
         </ul>
       </div>
       <div class="matrix__col">
@@ -404,26 +463,28 @@
           <li>FN:FP xərc nisbəti və band hədləri kredit komitəsinin təsdiqini gözləyən fərziyyələrdir</li>
           <li>Yaş, gender-proksi və region fərqləri sənədləşib, həll olunmayıb</li>
           <li>Adversarial AUC 0.92 — drift qalır; 96 cəhdlik axtarışdan sonra OOF bir az optimistdir; GPU nəticələri bit-dəqiq deyil (seed std ≈ 0.0002)</li>
+          <li>Seqmentlərin sərhədi zəifdir (silhouette 0.07); yalnız S6 yenidən qurulanda sabit qalır</li>
           <li>Real istifadədən əvvəl Kaggle data lisenziyası yoxlanmalıdır</li>
         </ul>
       </div>
       <div class="matrix__col">
         <p class="mono c-amber">Yol xəritəsi</p>
         <ul>
-          <li>Bundle-ı təsdiqləmək və serving-i keçirmək</li>
-          <li>Bank demo DB və Supabase-i v2 sütunlarına köçürmək</li>
+          <li>Kredit komitəsinin biznes təsdiqi — band hədləri hazırda provisional</li>
+          <li><code>segments</code> branch-ını merge və deploy etmək</li>
+          <li>Monitorinq: drift, band və seqment payları, latency</li>
           <li>Daha çox feature engineering — ən böyük rıçaq</li>
           <li>Yaş fərqi və hədlərin biznes/hüquqi baxışı; cütləşmiş əhəmiyyət testi</li>
           <li>Real istifadədən əvvəl hüquqi baxış: EU AI Act yüksək risk, GDPR Maddə 22, DPIA</li>
         </ul>
       </div>
     </div>
-    <p class="src mono">Mənbələr: docs/improvement-summary.md · docs/improvement-log.md · docs/decisions/0004–0007 · README.md</p>
+    <p class="src mono">Mənbələr: docs/improvement-summary.md · docs/improvement-log.md · docs/decisions/0004–0007 · README.md · bank-website/Handoff.md</p>
   </div>
 </section>
 
 <!-- Yekun -->
-<section class="scene scene--end" data-station="13" data-title="Yekun">
+<section class="scene scene--end" data-station="15" data-title="Yekun">
   <div class="stage">
     <div class="end">
       <p class="kicker mono reveal-up">Human in the loop</p>
@@ -441,8 +502,8 @@
 <script src="vendor/three.min.js"></script>
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/ScrollTrigger.min.js"></script>
-<script src="js/data.js?v=3"></script>
-<script src="js/scene.js?v=3"></script>
-<script src="js/main.js?v=3"></script>
+<script src="js/data.js?v=9"></script>
+<script src="js/scene.js?v=9"></script>
+<script src="js/main.js?v=9"></script>
 </body>
 </html>

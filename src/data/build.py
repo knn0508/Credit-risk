@@ -98,17 +98,16 @@ def _git_commit():
         return None
 
 
-def build(cfg):
-    raw, out_dir = Path(cfg["raw_dir"]), Path(cfg["processed_dir"])
-    out_dir.mkdir(parents=True, exist_ok=True)
-    train = clean_application(pd.read_csv(raw / "application_train.csv"))
-    test = clean_application(pd.read_csv(raw / "application_test.csv"))
+def attach_history(train, test, raw):
+    """Join every history aggregate onto two cleaned application frames.
+
+    Shared by the full build and by prepare_batch. Returns (train, test, lineage, bureau_balance orphans).
+    """
     app_ids = set(train.sk_id_curr) | set(test.sk_id_curr)
-    n_train, n_test = len(train), len(test)
-    lineage, report = {}, {"rows_before": {"train": n_train, "test": n_test}}
+    lineage = {}
 
     def attach(agg, lin, prefix, count_col):
-        nonlocal train, test, lineage
+        nonlocal train, test
         agg = _lower_key(agg)
         agg.index = agg.index.astype("int64")
         assert agg.index.isin(list(app_ids)).all(), f"{prefix}: SK_ID_CURR outside application"
@@ -120,7 +119,7 @@ def build(cfg):
     # bureau (+ bureau_balance collapsed to SK_ID_BUREAU first)
     bureau = pd.read_csv(raw / "bureau.csv")
     bb = pd.read_csv(raw / "bureau_balance.csv")
-    report["bureau_balance_orphan_rows_dropped"] = int((~bb.SK_ID_BUREAU.isin(bureau.SK_ID_BUREAU)).sum())
+    orphans = int((~bb.SK_ID_BUREAU.isin(bureau.SK_ID_BUREAU)).sum())
     bb = bb[bb.SK_ID_BUREAU.isin(bureau.SK_ID_BUREAU)]
     bb_by_bureau = A.aggregate_bureau_balance(bb)
     del bb
@@ -138,6 +137,20 @@ def build(cfg):
     attach(agg, lin, "installments_payments", "installments_payments_sk_id_prev_count")
 
     train, test = fill_after_join(train, lineage), fill_after_join(test, lineage)
+
+    return train, test, lineage, orphans
+
+
+def build(cfg):
+    raw, out_dir = Path(cfg["raw_dir"]), Path(cfg["processed_dir"])
+    out_dir.mkdir(parents=True, exist_ok=True)
+    train = clean_application(pd.read_csv(raw / "application_train.csv"))
+    test = clean_application(pd.read_csv(raw / "application_test.csv"))
+    n_train, n_test = len(train), len(test)
+    report = {"rows_before": {"train": n_train, "test": n_test}}
+
+    train, test, lineage, orphans = attach_history(train, test, raw)
+    report["bureau_balance_orphan_rows_dropped"] = orphans
 
     # acceptance gates
     assert len(train) == n_train and len(test) == n_test, "row count changed"

@@ -101,11 +101,8 @@
       b.innerHTML = `<b>${d.v.toFixed(1)}%</b><div class="vb__t"><i data-s="${(d.v / max).toFixed(3)}" style="height:100%"></i></div><span>${d.g}</span>`;
       host.appendChild(b);
     });
-    const C = 2 * Math.PI * 78, bad = 0.08073;
-    const ok = $('#donutOk'), bd = $('#donutBad');
-    ok.style.strokeDasharray = `0 ${C}`; bd.style.strokeDasharray = `0 ${C}`;
-    ok.dataset.len = ((1 - bad) * C - 3).toFixed(2); bd.dataset.len = (bad * C - 3).toFixed(2);
-    bd.style.strokeDashoffset = (-(1 - bad) * C).toFixed(2); bd.dataset.c = C;
+    const w = $('#waffle'), bad = Math.round(D.defaultRate * 100);
+    for (let k = 0; k < 100; k++) { const d = document.createElement('i'); if (k >= 100 - bad) d.className = 'is-bad'; w.appendChild(d); }
   })();
 
   // 05 univariate signal
@@ -114,7 +111,7 @@
     D.univariate.forEach(d => {
       const s = Math.abs(d.auc - 0.5);
       const r = document.createElement('div'); r.className = 'hb' + (d.ft ? ' is-ft' : '');
-      r.innerHTML = `<span>${d.f}</span><div class="hb__t"><i data-s="${(s / 0.25).toFixed(3)}"></i></div><b>${s.toFixed(3)}</b>`;
+      r.innerHTML = `<span title="${d.f}">${D.featureNames[d.f] || d.f}</span><div class="hb__t"><i data-s="${(s / 0.25).toFixed(3)}"></i></div><b>${s.toFixed(3)}</b>`;
       host.appendChild(r);
     });
   })();
@@ -122,15 +119,13 @@
   // 06 benchmark (axis starts at 0.70 to make 0.001-scale differences readable; stated in the label)
   (function () {
     const host = $('#benchBars'), lo = 0.70, hi = 0.80;
-    D.benchmark.forEach((d, k) => {
+    D.benchmark.forEach(d => {
       const r = document.createElement('div'); r.className = 'hb' + (d.chosen ? ' is-chosen' : '');
       const w = clamp((d.auc - lo) / (hi - lo));
       r.innerHTML = `<span>${d.m}</span><div class="hb__t"><i data-s="${w.toFixed(3)}"></i></div><b>${d.approx ? '~' : ''}${d.auc === 0.5 ? '0.500' : d.auc.toFixed(4)}</b>`;
-      r.addEventListener('mouseenter', () => gl && CRScene.highlight(k));
-      r.addEventListener('mouseleave', () => gl && CRScene.highlight(-1));
       host.appendChild(r);
     });
-    const f = document.createElement('p'); f.className = 'viz__foot mono'; f.textContent = 'Ox 0.70 → 0.80 · Dummy 0.50-dədir (oxdan kənar) · sütunu işıqlandırmaq üçün sətrin üzərinə gəlin';
+    const f = document.createElement('p'); f.className = 'viz__foot mono'; f.textContent = 'Ox 0.70 → 0.80 · Dummy 0.50-dədir (oxdan kənar)';
     host.after(f);
     // improvement-run comparison (354 features, 5 seeds)
     const ir = $('#improveRows');
@@ -172,6 +167,7 @@
     h += `<line class="ax" x1="${X(0)}" x2="${X(max)}" y1="${Y(0)}" y2="${Y(0)}"/><line class="ax" x1="${X(0)}" x2="${X(0)}" y1="${Y(0)}" y2="${Y(max)}"/>`;
     h += `<line class="diag" x1="${X(0)}" y1="${Y(0)}" x2="${X(max)}" y2="${Y(max)}"/>`;
     const pts = D.holdout.reliability.map(([p, o]) => `${X(p).toFixed(1)},${Y(o).toFixed(1)}`).join(' ');
+    h += `<text x="${X(0.27)}" y="${Y(0.235)}" text-anchor="start">ideal</text>`;
     h += `<polyline class="curve" id="relCurve" points="${pts}"/>`;
     D.holdout.reliability.forEach(([p, o]) => { h += `<circle class="pt" cx="${X(p).toFixed(1)}" cy="${Y(o).toFixed(1)}" r="3.2"><title>proqnoz ${(p * 100).toFixed(1)}% · faktiki ${(o * 100).toFixed(1)}%</title></circle>`; });
     h += `<text x="${X(max / 2)}" y="${S - 4}" text-anchor="middle">orta proqnoz ehtimalı</text>`;
@@ -194,7 +190,7 @@
     const host = $('#shapBars'), max = D.shap[0][1];
     D.shap.forEach(([f, v]) => {
       const r = document.createElement('div'); r.className = 'hb' + (f.startsWith('ft_') ? ' is-ft' : '');
-      r.innerHTML = `<span>${f}</span><div class="hb__t"><i data-s="${(v / max).toFixed(3)}"></i></div><b>${v.toFixed(3)}</b>`;
+      r.innerHTML = `<span title="${f}">${D.featureNames[f] || f}</span><div class="hb__t"><i data-s="${(v / max).toFixed(3)}"></i></div><b>${v.toFixed(3)}</b>`;
       host.appendChild(r);
     });
     const fh = $('#fairRows');
@@ -210,6 +206,24 @@
     segs.forEach(([dir, w]) => { const s = document.createElement('i'); s.className = 'wf__seg ' + dir; s.style.width = w + '%'; s.style.marginTop = dir === 'up' ? '-14px' : '14px'; wf.appendChild(s); });
     const lg = document.createElement('div'); lg.className = 'wf__legend'; lg.innerHTML = '<span>baza dəyəri</span><span><span class="c-coral">■</span> riski artırır · <span class="c-cyan">■</span> riski azaldır</span><span>müraciətçi skoru</span>';
     wf.after(lg);
+  })();
+
+  // 10 segments: observed default (bar) vs mean calibrated PD (tick), plus band mix
+  (function () {
+    const max = 20, pc = v => (v / max * 100).toFixed(2) + '%';
+    D.segments.forEach(d => {
+      const r = document.createElement('div'); r.className = 'seg' + (d.dr > 10 ? ' is-hot' : '');
+      r.innerHTML = `<div class="seg__name"><b>${d.id}</b> ${d.name}<em>${d.share}%</em><small>${d.why}</small></div>
+        <div class="seg__plot" title="faktiki ${d.dr}% · model ${d.pd}% · ${d.n.toLocaleString('en-US')} nəfər"><i data-s="${(d.dr / max).toFixed(3)}"></i><span class="seg__base" style="left:${pc(8.07)}"></span><span class="seg__pd" style="left:${pc(d.pd)}"></span></div>
+        <b class="seg__v">${d.dr.toFixed(1)}%</b>
+        <div class="seg__mix" title="unrisky ${d.low}% · needs review ${d.med}% · risky ${d.high}%"><span style="width:${d.low}%"></span><span style="width:${d.med}%"></span><span style="width:${d.high}%"></span></div>`;
+      $('#segRows').appendChild(r);
+    });
+    D.clusterVsModel.filter(d => d.chosen || d.m.endsWith('k=6')).forEach(d => {
+      const r = document.createElement('div'); r.className = 'hb' + (d.chosen ? ' is-chosen' : '');
+      r.innerHTML = `<span>${d.m}</span><div class="hb__t"><i data-s="${((d.auc - 0.5) / 0.3).toFixed(3)}"></i></div><b>${d.auc.toFixed(3)}</b>`;
+      $('#cvmBars').appendChild(r);
+    });
   })();
 
   /* ---------- navigation rail ---------- */
@@ -256,17 +270,17 @@
     if (words.length) tl.from(words, { yPercent: 115, rotate: 5, duration: 1.1, stagger: 0.045 }, 0);
     const meta = $$('.meta, .kicker', sec);
     if (meta.length) tl.from(meta, { y: 16, opacity: 0, duration: 0.8 }, 0);
-    const lines = $$('.lede, .points li, .note, .cost__side, .stats3 .stat, .coverage, .dummy > div, .split-proto > div, .metrics > div, .tests, .reveal-up, .fair .fr, .hero__lede, .hero__stats > div', sec);
+    const lines = $$('.lede, .points li, .note, .cost__side, .stats3 .stat, .coverage, .dummy > div, .split-proto > div, .metrics > div, .tests, .reveal-up, .fair .fr, .flow li, .why li, .proof, .seg, .take, .hero__lede, .hero__stats > div', sec);
     if (lines.length) tl.from(lines, { y: 28, opacity: 0, duration: 0.9, stagger: 0.06 }, 0.25);
     const viz = $$('.viz, .matrix__col', sec);
     if (viz.length) tl.from(viz, { y: 60, opacity: 0, rotationX: -12, transformPerspective: 1100, transformOrigin: '50% 100%', duration: 1.3, stagger: 0.12 }, 0.15);
     // chart internals
     const bars = $$('[data-s]', sec).filter(el => el.tagName === 'I');
-    bars.forEach(el => {
+    bars.forEach((el, n) => {
       const v = clamp(parseFloat(el.dataset.s));
       const vert = el.parentElement.classList.contains('vb__t') || el.parentElement.classList.contains('boost__row');
       gsap.set(el, vert ? { scaleY: 0 } : { scaleX: 0 });
-      tl.to(el, vert ? { scaleY: v, duration: 1.2, ease: 'expo.out' } : { scaleX: v, duration: 1.2, ease: 'expo.out' }, 0.5 + Math.random() * 0.25);
+      tl.to(el, vert ? { scaleY: v, duration: 1.2, ease: 'expo.out' } : { scaleX: v, duration: 1.2, ease: 'expo.out' }, 0.5 + Math.min(n * 0.045, 0.7));
     });
     $$('.coverage__track i', sec).forEach((el, k) => tl.fromTo(el, { width: '0%' }, { width: el.dataset.w + '%', duration: 1.4, ease: 'expo.out' }, 0.7 + k * 0.15));
     $$('.wf__seg', sec).forEach((el, k) => tl.to(el, { scaleX: 1, duration: 0.5, ease: 'power2.out' }, 0.9 + k * 0.12));
@@ -274,12 +288,12 @@
     const pipeLis = $$('.pipe li, .seq li, .screen', sec); if (pipeLis.length) tl.from(pipeLis, { x: 24, opacity: 0, duration: 0.8, stagger: 0.1 }, 0.5);
     const curve = $('#relCurve', sec);
     if (curve) { const L = curve.getTotalLength(); gsap.set(curve, { strokeDasharray: L, strokeDashoffset: L }); tl.to(curve, { strokeDashoffset: 0, duration: 1.6, ease: 'power2.inOut' }, 0.6); tl.from($$('.pt', sec), { scale: 0, transformOrigin: 'center', duration: 0.4, stagger: 0.06 }, 0.8); }
-    const ok = $('#donutOk', sec), bd = $('#donutBad', sec);
-    if (ok) {
-      const C = +bd.dataset.c;
-      tl.to(ok, { strokeDasharray: `${ok.dataset.len} ${C}`, duration: 1.4, ease: 'power3.inOut' }, 0.4);
-      tl.to(bd, { strokeDasharray: `${bd.dataset.len} ${C}`, duration: 0.9, ease: 'power3.out' }, 1.5);
+    const dots = $$('.waffle__grid i', sec);
+    if (dots.length) {
+      tl.from(dots, { scale: 0, opacity: 0, duration: 0.35, ease: 'back.out(2)', stagger: 0.006 }, 0.35);
+      tl.from($$('.waffle__grid i.is-bad', sec), { backgroundColor: '#3d7bff', duration: 0.5, stagger: 0.05 }, 1.3);
     }
+    const marks = $$('.seg__pd', sec); if (marks.length) tl.from(marks, { opacity: 0, y: -8, duration: 0.4, stagger: 0.08 }, 1.2);
     $$('.num', sec).forEach(el => { el.textContent = fmt(0, el.dataset.fmt); tl.add(() => { countTo(el); }, 0.5); });
     return tl;
   }
@@ -337,10 +351,10 @@
     if (active !== lastActive) {
       lastActive = active;
       railLinks.forEach(a => a.classList.toggle('is-active', +a.dataset.i === active));
-      secNum.textContent = String(Math.min(active, 12)).padStart(2, '0');
+      secNum.textContent = String(Math.min(active, 14)).padStart(2, '0');
     }
     if (psiEl) psiEl.classList.toggle('is-pruned', stSm[3] > 0.45);
-    if (Math.abs(uSm - 10) < 0.7) {
+    if (Math.abs(uSm - 12) < 0.7) {
       const s = reduced ? 4 : Math.floor(now * 0.9) % 5;
       if (s !== lastSeq) { lastSeq = s; seqLis.forEach((li, j) => li.classList.toggle('is-hot', j === s)); }
     }
