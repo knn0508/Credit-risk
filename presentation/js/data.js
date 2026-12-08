@@ -4,16 +4,19 @@
  * Nothing here is estimated or invented. Illustrative visuals are flagged in the page itself.
  *
  * Model status (improvement run, branch `improvements`, 2026-12-01/02):
- *  - candidate xgb-frozenv2-20261202-c0b4bb4 = VALIDATED, NOT approved
- *  - live approved bundle = xgb-20261125-e5bb45f (old reports name it xgb-20261124-a9b6c81; metrics identical)
+ *  - xgb-frozenv2-20261202-c0b4bb4 = APPROVED (technical) and LIVE since 2026-12-02
+ *    (metadata.json validation_status 'approved'; risk_policy_version '...-provisional'; business sign-off pending;
+ *     bank-website/Handoff.md 'Update 2026-12-02'; deployment confirmed by the user 2026-12-03)
+ *  - previous bundle = xgb-20261125-e5bb45f (old reports name it xgb-20261124-a9b6c81; metrics identical)
  */
 window.CR_DATA = {
   // docs/improvement-summary.md, reports/model_card_xgb-frozenv2-20261202-c0b4bb4.md,
   // docs/agent-handoffs/04-to-05-candidate.md
   model: {
     version: 'xgb-frozenv2-20261202-c0b4bb4',
-    status: 'validated, not approved',
-    live: 'xgb-20261125-e5bb45f',
+    status: 'approved (technical), live; thresholds provisional',
+    live: 'xgb-frozenv2-20261202-c0b4bb4',
+    approvedOn: '2026-12-02',   // bank-website/Handoff.md
     algorithm: 'XGBoost',
     features: 354,          // 240 base + 114 v2 aggregates
     base: 240,              // v1 columns + 23 ft_ (after 0007 annuity exclusion)
@@ -187,7 +190,32 @@ window.CR_DATA = {
   fairnessGap: { age: [14.1, 15.0], gender: [4.3, 4.1], region: [13.9, 13.5], ageCalib: 0.002, v2GenderAuc: 0.64, v2AgeR2: 0.18 },
 
   // docs/agent-handoffs/06-to-01-phaseE.md
-  tests: 228, testsSkipped: 1,
+  // docs/agent-handoffs/segments-handoff-antigravity.md §6.1 (branch `segments`, not merged/deployed)
+  tests: 255, testsSkipped: 1,
   latency: { old: { p50: 178, p95: 199 }, new: { p50: 236, p95: 305 } },
-  parity: 6.3e-7
+  parity: 6.3e-7,
+
+  // reports/segments_frozenv2.json (holdout n=61,503, predict-only); names are plain-Azerbaijani versions of `persona`;
+  // why = top distinguishing feature, median vs holdout (reports/segments_frozenv2.md §4)
+  segments: [
+    { id: 'S1', why: 'əvvəlki müraciət: 0 (hamıda 3)', name: 'İlk dəfə gələnlər', n: 3169, share: 5.15, dr: 5.71, pd: 5.65, low: 44.15, med: 50.49, high: 5.36 },
+    { id: 'S2', why: 'ən iri mal: 450 min (hamıda 205 min)', name: 'Təkrar, iri məbləğli', n: 15489, share: 25.18, dr: 6.85, pd: 6.84, low: 36.05, med: 56.52, high: 7.43 },
+    { id: 'S3', why: 'kartlı ay, son 12: 11 (hamıda 0)', name: 'Aktiv kredit kartı', n: 12158, share: 19.77, dr: 7.84, pd: 7.73, low: 29.28, med: 62.13, high: 8.59 },
+    { id: 'S4', why: 'əvvəlki kredit cəmi: 144 min (hamıda 429 min)', name: 'Az tarixçə, kiçik məbləğ', n: 26058, share: 42.37, dr: 8.25, pd: 8.33, low: 28.37, med: 61.21, high: 10.42 },
+    { id: 'S5', why: 'Köhnə POS gecikməsi; 83%-də yalnız kiçik borc', name: 'POS-da köhnə borc qalığı', n: 205, share: 0.33, dr: 16.59, pd: 12.80, low: 13.66, med: 66.83, high: 19.51 },
+    { id: 'S6', why: 'gecikən ödəniş, son 6 ay: 2 (hamıda 0)', name: 'Hissəli ödənişi gecikdirən', n: 4424, share: 7.19, dr: 13.22, pd: 13.47, low: 10.90, med: 65.96, high: 23.15 }
+  ],
+  // same report, fold0_comparison (validation fold 0, n=49,202)
+  clusterVsModel: [
+    { m: 'Yalnız klaster, k=2', auc: 0.5072 },
+    { m: 'Yalnız klaster, k=6', auc: 0.5396 },
+    { m: 'Yalnız klaster, k=20', auc: 0.6042 },
+    { m: 'XGBoost (nəzarətli)', auc: 0.7906, chosen: true }
+  ],
+  // plain-language names for the feature charts (code name stays in the tooltip)
+  featureNames: {
+    ft_ext_source_mean: 'Xarici skorların ortası', ft_ext_source_min: 'Ən zəif xarici skor', ft_ext_source_prod: 'Xarici skorların hasili',
+    ext_source_1: 'Xarici skor 1', ext_source_2: 'Xarici skor 2', ext_source_3: 'Xarici skor 3', days_birth: 'Yaş',
+    ft_credit_goods_ratio: 'Kredit / mal qiyməti', ft_credit_term: 'Kreditin müddəti', amt_annuity: 'Aylıq ödəniş', name_education_type: 'Təhsil'
+  }
 };
