@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap&subset=latin-ext" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=9">
+<link rel="stylesheet" href="css/style.css?v=10">
 </head>
 <body>
 
@@ -383,7 +383,7 @@
         <li>Tarixçəsi olmayan müraciətçi: say sütunları = 0, nisbətlər = NaN — train ilə eyni.</li>
         <li>Latency, CPU, <code>/predict</code> tək sətir: p50 178 → 236 ms, p95 199 → 305 ms (yük altında ölçülüb; 3178 ağac, əvvəl 900).</li>
       </ul>
-      <div class="tests"><b class="num" data-to="255" data-fmt="int">0</b><span>keçən avtomatik test (<code>segments</code> branch), 1 skip (Docker parity — ayrıca işlədilib, keçib) — unit, contract, validasiya, integration, smoke</span></div>
+      <div class="tests"><b class="num" data-to="255" data-fmt="int">0</b><span>keçən avtomatik test (<code>deployment</code> branch), 1 skip (Docker parity — ayrıca işlədilib, keçib) — unit, contract, validasiya, integration, smoke</span></div>
     </div>
     <div class="viz viz--api">
       <p class="viz__label mono">POST /explain · sorğunun yolu</p>
@@ -414,7 +414,7 @@
         <li>Python 3.13-slim image, pinlənmiş CPU asılılıqları, non-root istifadəçi, healthcheck — Python 3.13-də öyrədilmiş bundle-ı yüklədiyi yoxlanılıb.</li>
         <li>CPU ↔ CUDA parity: max |Δ| 6.3e-7 (tolerans 1e-6).</li>
         <li>Model bundle read-only qoşulur — image-ə daxil edilmir.</li>
-        <li>Bandlar insan dilində: <b>unrisky / needs review / risky</b> — Streamlit və demo bank saytında (<code>segments</code> branch).</li>
+        <li>Bandlar insan dilində: <b>unrisky / needs review / risky</b> — Streamlit və demo bank saytında (merge olunub, canlıda deyil).</li>
       </ul>
     </div>
     <div class="viz viz--ui">
@@ -445,7 +445,7 @@
           <li>Kalibrasiya olunmuş defolt ehtimalı, 0.795 holdout ROC-AUC (canlı model, 2026-12-02)</li>
           <li>SHAP faktorları ilə Low / Medium / High bandlaşdırma</li>
           <li>Leakage yoxlanmış, versiyalı, təkrarlana bilən pipeline</li>
-          <li>API + UI + Docker, 255 test; 6 portfel seqmenti (merge gözləyir); yeni model deploy olunub, bank DB v2 sütunlarına köçürülüb</li>
+          <li>API + UI + Docker, 255 test; 6 portfel seqmenti (merge olunub, canlıda deyil); yeni model deploy olunub, bank DB v2 sütunlarına köçürülüb</li>
         </ul>
       </div>
       <div class="matrix__col">
@@ -471,7 +471,7 @@
         <p class="mono c-amber">Yol xəritəsi</p>
         <ul>
           <li>Kredit komitəsinin biznes təsdiqi — band hədləri hazırda provisional</li>
-          <li><code>segments</code> branch-ını merge və deploy etmək</li>
+          <li>Seqment işini canlıya çıxarmaq (deploy)</li>
           <li>Monitorinq: drift, band və seqment payları, latency</li>
           <li>Daha çox feature engineering — ən böyük rıçaq</li>
           <li>Yaş fərqi və hədlərin biznes/hüquqi baxışı; cütləşmiş əhəmiyyət testi</li>
@@ -502,8 +502,8 @@
 <script src="vendor/three.min.js"></script>
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/ScrollTrigger.min.js"></script>
-<script src="js/data.js?v=9"></script>
-<script src="js/scene.js?v=9"></script>
-<script src="js/main.js?v=9"></script>
+<script src="js/data.js?v=10"></script>
+<script src="js/scene.js?v=10"></script>
+<script src="js/main.js?v=10"></script>
 </body>
 </html>
