@@ -190,7 +190,7 @@ window.CR_DATA = {
   fairnessGap: { age: [14.1, 15.0], gender: [4.3, 4.1], region: [13.9, 13.5], ageCalib: 0.002, v2GenderAuc: 0.64, v2AgeR2: 0.18 },
 
   // docs/agent-handoffs/06-to-01-phaseE.md
-  // docs/agent-handoffs/segments-handoff-antigravity.md §6.1 (branch `segments`, not merged/deployed)
+  // docs/agent-handoffs/segments-handoff-antigravity.md §6.1 (merged into `deployment`, not live; tests re-run after the merge)
   tests: 255, testsSkipped: 1,
   latency: { old: { p50: 178, p95: 199 }, new: { p50: 236, p95: 305 } },
   parity: 6.3e-7,
